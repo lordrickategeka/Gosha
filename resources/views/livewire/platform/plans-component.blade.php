@@ -12,6 +12,27 @@
         <button wire:click="openCreate" class="gh-btn gh-btn--primary">+ Create plan</button>
     </div>
 
+    <div class="gh-card gh-card--pad" style="overflow-x:auto;">
+        <table class="gh-table" style="min-width:980px;">
+            <thead><tr><th>Plan</th><th>Audience</th><th>Billing</th><th>Price</th><th>Limits</th><th>Status</th><th>Subscriptions</th><th style="text-align:right;">Actions</th></tr></thead>
+            <tbody>
+            @foreach($this->plans as $plan)
+                <tr style="{{ !$plan->is_active ? 'opacity:.6;' : '' }}">
+                    <td><strong>{{ $plan->name }}</strong>@if($plan->description)<div class="gh-muted" style="font-size:11px; max-width:220px;">{{ $plan->description }}</div>@endif<div style="display:flex; gap:4px; margin-top:5px;">@if($plan->is_default)<span class="gh-badge gh-badge--primary">Default</span>@endif @if($plan->is_featured)<span class="gh-badge gh-badge--info">Featured</span>@endif</div></td>
+                    <td><span class="gh-badge">{{ ucfirst($plan->audience) }}</span></td>
+                    <td>{{ ucfirst(str_replace('_', ' ', $plan->billing_model)) }}</td>
+                    <td>@if($plan->billing_model === 'free')<strong style="color:var(--gh-success);">Free</strong>@else<strong>{{ $plan->currency }} {{ number_format($plan->base_price) }}</strong>@if($plan->billing_model !== 'one_time') <span class="gh-muted">/{{ $plan->getBillingCycleLabel() }}</span>@endif @endif @if($plan->has_trial)<div class="gh-muted" style="font-size:11px;">Trial: {{ $plan->trial_days }} days</div>@endif @if($plan->commission_rate > 0)<div style="font-size:11px;color:var(--gh-warning);">+ {{ $plan->commission_rate }}%</div>@endif</td>
+                    <td style="font-size:11px;">Branches: {{ $plan->max_branches ?? '∞' }}<br>Users: {{ $plan->max_users ?? '∞' }}<br>Orders/mo: {{ $plan->max_work_orders_per_month ?? '∞' }}</td>
+                    <td><span class="gh-badge {{ $plan->is_active ? 'gh-badge--success' : 'gh-badge--error' }}">{{ $plan->is_active ? 'Active' : 'Inactive' }}</span></td>
+                    <td>{{ $plan->subscriptions_count }}</td>
+                    <td><div style="display:flex; justify-content:flex-end; flex-wrap:wrap; gap:5px;"><button class="gh-btn gh-btn--sm" wire:click="openEdit({{ $plan->id }})">Edit</button><button class="gh-btn gh-btn--sm" wire:click="toggleStatus({{ $plan->id }})">{{ $plan->is_active ? 'Deactivate' : 'Activate' }}</button>@if(!$plan->is_default)<button class="gh-btn gh-btn--sm" wire:click="setDefault({{ $plan->id }})">Set default</button>@endif @if($plan->subscriptions_count === 0)<button class="gh-btn gh-btn--sm" style="color:var(--gh-error);" wire:click="delete({{ $plan->id }})">Delete</button>@endif</div></td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
+
+    @if(false)
     <div class="gh-grid-3">
         @foreach($this->plans as $plan)
             <div class="gh-card gh-card--pad" style="{{ $plan->is_featured ? 'border-color:var(--gh-primary); border-width:2px;' : '' }} {{ !$plan->is_active ? 'opacity:.6;' : '' }}">
@@ -89,6 +110,7 @@
             </div>
         @endforeach
     </div>
+    @endif
 
     <!-- Create/Edit Modal -->
     @if($showCreateModal)
