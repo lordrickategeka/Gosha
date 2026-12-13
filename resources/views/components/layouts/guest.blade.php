@@ -26,13 +26,8 @@
             <div class="max-w-md text-primary-content">
                 <img src="{{ asset('images/garagehq-auth-banner.png') }}" alt="GarageHQ garage management platform" class="w-full max-h-[34rem] object-cover rounded-3xl shadow-2xl mb-8">
                 <div class="flex items-center gap-4 mb-8">
-                    <div class="w-16 h-16 bg-primary-content/20 rounded-2xl flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                        </svg>
-                    </div>
+                    <img src="{{ asset('images/garagehq-logo.png') }}" alt="GarageHQ" class="w-full max-w-[20rem] h-auto">
                     <div>
-                        <h1 class="text-3xl font-bold">GarageHQ</h1>
                         <p class="text-primary-content/70">{{ ($supplier ?? false) ? 'Parts Supplier Marketplace' : 'Garage Management Platform' }}</p>
                     </div>
                 </div>
@@ -82,12 +77,7 @@
             <div class="w-full {{ ($wide ?? false) ? 'max-w-3xl' : 'max-w-md' }}">
                 <!-- Mobile Logo -->
                 <div class="lg:hidden flex items-center justify-center gap-3 mb-8">
-                    <div class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-primary-content" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                        </svg>
-                    </div>
-                    <span class="text-2xl font-bold">GarageHQ</span>
+                    <img src="{{ asset('images/garagehq-logo.png') }}" alt="GarageHQ" class="w-full max-w-[15rem] h-auto">
                 </div>
 
                 <img src="{{ asset('images/garagehq-auth-banner.png') }}" alt="GarageHQ garage management platform" class="lg:hidden w-full max-h-64 object-cover rounded-2xl shadow-lg mb-6">
