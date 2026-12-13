@@ -24,6 +24,7 @@
         <!-- Left side - Branding -->
         <div class="hidden lg:flex {{ ($wide ?? false) ? 'lg:w-1/3' : 'lg:w-1/2' }} bg-primary items-center justify-center p-12">
             <div class="max-w-md text-primary-content">
+                <img src="{{ asset('images/garagehq-auth-banner.png') }}" alt="GarageHQ garage management platform" class="w-full max-h-[34rem] object-cover rounded-3xl shadow-2xl mb-8">
                 <div class="flex items-center gap-4 mb-8">
                     <div class="w-16 h-16 bg-primary-content/20 rounded-2xl flex items-center justify-center">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -88,6 +89,8 @@
                     </div>
                     <span class="text-2xl font-bold">GarageHQ</span>
                 </div>
+
+                <img src="{{ asset('images/garagehq-auth-banner.png') }}" alt="GarageHQ garage management platform" class="lg:hidden w-full max-h-64 object-cover rounded-2xl shadow-lg mb-6">
 
                 {{ $slot }}
             </div>
