@@ -159,6 +159,20 @@ class Show extends Component
         }
     }
 
+    public function deleteVendor()
+    {
+        $this->authorize('delete_vendors');
+
+        // Vendor uses SoftDeletes. Keep users, subscriptions, invoices, and
+        // marketplace history recoverable instead of cascading hard deletes.
+        $vendorName = $this->vendor->name;
+        $this->vendor->delete();
+
+        session()->flash('success', "Vendor \"{$vendorName}\" was deleted and can be restored by an administrator.");
+
+        return $this->redirect(route('platform.vendors.index'), navigate: true);
+    }
+
     public function getPlansProperty()
     {
         return PricingPlan::where('is_active', true)->orderBy('sort_order')->get();

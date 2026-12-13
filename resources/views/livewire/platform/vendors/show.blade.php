@@ -14,6 +14,12 @@
             <button wire:click="toggleStatus" wire:confirm="Are you sure?" class="gh-btn gh-btn--sm" style="{{ $vendor->status === 'suspended' ? 'color:var(--gh-success);' : 'color:var(--gh-error);' }}">
                 {{ $vendor->status === 'suspended' ? 'Reactivate' : 'Suspend' }}
             </button>
+            @can('delete_vendors')
+                <button wire:click="deleteVendor" wire:confirm="Delete this vendor? Its users, billing history, and marketplace records will be preserved and the vendor can be restored by an administrator." wire:loading.attr="disabled" wire:target="deleteVendor" class="gh-btn gh-btn--sm" style="color:var(--gh-error); border-color:color-mix(in srgb, var(--gh-error) 35%, var(--gh-hairline));">
+                    <span wire:loading.remove wire:target="deleteVendor">Delete</span>
+                    <span wire:loading wire:target="deleteVendor">Deleting...</span>
+                </button>
+            @endcan
         </div>
     </div>
 
