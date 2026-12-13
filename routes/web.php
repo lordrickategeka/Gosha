@@ -264,6 +264,10 @@ Route::middleware(['auth'])->group(function () {
         ->name('platform.pricing')
         ->middleware('role:super-admin|platform-support');
 
+    Route::get('/platform/pricing', \App\Domains\Platform\Livewire\Platform\PlansComponent::class)
+        ->name('platform.pricing.index')
+        ->middleware('role:super-admin|platform-support');
+
     // Vendor subscription & billing self-service
     Route::prefix('billing')->name('billing.')->group(function () {
         Route::get('/', \App\Domains\Platform\Livewire\Billing\SubscriptionComponent::class)->name('subscription');

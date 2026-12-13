@@ -56,6 +56,16 @@ class SubscriptionComponent extends Component
         $service = app(\App\Domains\Platform\Services\SelfServiceSubscriptionService::class);
         $subscription = $service->current($vendor)?->load('plan');
 
+        // Approval can happen after a paid plan was selected. Ensure the
+        // paused subscription has an invoice so the owner gets a Pay Now
+        // action instead of being left with no checkout path.
+        if ($subscription?->self_service && $subscription->status === 'paused'
+            && $vendor?->isVerifiedSupplier() && ! $subscription->plan->is_trial
+            && ! $subscription->invoices()->unpaid()->exists()) {
+            $service->purchaseInvoice($subscription, $subscription->plan);
+            $subscription->refresh()->load('plan');
+        }
+
         $invoices = \App\Domains\Platform\Models\VendorPlatformInvoice::where('vendor_id', $vendor?->id)->orderByDesc('id')->limit(30)->get();
 
         return view('livewire.billing.subscription-component', [

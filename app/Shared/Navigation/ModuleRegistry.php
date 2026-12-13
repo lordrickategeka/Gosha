@@ -174,6 +174,7 @@ class ModuleRegistry
                     ['label' => 'Vendors', 'route' => 'platform.vendors.index', 'icon' => 'branches', 'permission' => null],
                     ['label' => 'Catalog', 'route' => 'platform.catalog.index', 'icon' => 'shop', 'permission' => 'manage_catalog'],
                     ['label' => 'Billing', 'route' => 'platform.billing', 'icon' => 'billing', 'permission' => null],
+                    ['label' => 'Pricing Plans', 'route' => 'platform.pricing.index', 'icon' => 'billing', 'permission' => null],
                     ['label' => 'Integrations', 'route' => 'platform.integrations.index', 'icon' => 'integrations', 'permission' => null],
                 ],
             ],
