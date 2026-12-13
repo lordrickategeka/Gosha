@@ -1,5 +1,51 @@
 import './bootstrap';
 
+// Shared progress indicator for navigation, forms, and Livewire actions.
+// It is deliberately lightweight so it also works on pages without Alpine.
+(() => {
+    let pending = 0;
+    let finishTimer;
+
+    const indicator = document.createElement('div');
+    indicator.className = 'app-loading-indicator';
+    indicator.setAttribute('role', 'status');
+    indicator.setAttribute('aria-label', 'Processing');
+    indicator.innerHTML = '<span class="app-loading-indicator__bar"></span><span class="app-loading-indicator__label">Processing…</span>';
+
+    const show = () => {
+        clearTimeout(finishTimer);
+        pending += 1;
+        if (!indicator.isConnected) document.body.appendChild(indicator);
+        requestAnimationFrame(() => indicator.classList.add('is-visible'));
+    };
+
+    const hide = () => {
+        pending = Math.max(0, pending - 1);
+        if (pending > 0) return;
+        finishTimer = setTimeout(() => indicator.classList.remove('is-visible'), 180);
+    };
+
+    document.addEventListener('click', (event) => {
+        const target = event.target.closest('button, a, [role="button"], [data-href]');
+        if (!target || target.disabled || target.matches('[aria-haspopup], [data-no-loading]')) return;
+        if (target.closest('[wire\\:click], [wire\\:submit]') || target.matches('a[href]:not([href^="#"])') || target.matches('[data-href]')) show();
+    }, true);
+
+    document.addEventListener('submit', (event) => {
+        if (!event.defaultPrevented) show();
+    }, true);
+
+    document.addEventListener('livewire:init', () => {
+        Livewire.hook('request', ({ succeed, fail }) => {
+            show();
+            succeed(() => hide());
+            fail(() => hide());
+        });
+    });
+
+    window.addEventListener('pageshow', () => { pending = 0; hide(); });
+})();
+
 // Guarded Alpine initialization: only initialize if not already present.
 // if (!window.Alpine) {
 // 	import('alpinejs').then(({ default: Alpine }) => {

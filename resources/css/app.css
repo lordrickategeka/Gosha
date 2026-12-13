@@ -846,6 +846,40 @@
 }
 
 /* Livewire loading states */
+[hidden] { display: none !important; }
+
+.app-loading-indicator {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 9999;
+    height: 3px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .18s ease;
+}
+
+.app-loading-indicator.is-visible { opacity: 1; }
+.app-loading-indicator__bar {
+    display: block;
+    width: 35%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, #c8754d, #e3a06e, transparent);
+    animation: app-loading-slide 1.15s ease-in-out infinite;
+}
+.app-loading-indicator__label {
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb, #203735 92%, transparent);
+    color: #fff;
+    font-size: 11px;
+    letter-spacing: .02em;
+    box-shadow: 0 3px 12px #20373533;
+}
+@keyframes app-loading-slide { from { transform: translateX(-120%); } to { transform: translateX(300%); } }
+
 [wire\:loading] {
     display: none;
 }
