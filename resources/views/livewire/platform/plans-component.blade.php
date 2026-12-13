@@ -1,6 +1,10 @@
 <div class="gh-page">
     <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
         <div>
+    <div class="gh-card" style="margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; gap:16px;">
+        <div><p class="gh-card__title">Supplier approvals</p><p class="gh-muted" style="margin-top:4px;">Automatically approve new supplier businesses and supplier-module requests.</p></div>
+        <button type="button" wire:click="toggleSupplierAutoApproval" class="gh-btn {{ $supplierAutoApproval ? 'gh-btn--primary' : '' }}">{{ $supplierAutoApproval ? 'Auto-approval on' : 'Auto-approval off' }}</button>
+    </div>
             <span class="gh-badge gh-badge--warning">Platform Admin</span>
             <div style="font-size:21px; font-weight:700; letter-spacing:-0.02em; margin-top:8px;">Pricing Plans</div>
             <p class="gh-muted" style="font-size:12.5px; margin-top:4px;">Configure billing models and pricing tiers</p>

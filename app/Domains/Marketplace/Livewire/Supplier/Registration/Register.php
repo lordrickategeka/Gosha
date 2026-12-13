@@ -196,7 +196,8 @@ class Register extends Component
                     'slug' => Str::limit(Str::slug($this->business_name) ?: 'supplier', 200, '').'-'.Str::lower(Str::random(10)),
                     'name' => $this->business_name, 'email' => $this->business_email,
                     'phone' => $this->business_phone ?: null, 'address' => $this->business_address ?: null,
-                    'status' => 'active', 'vendor_type' => 'supplier', 'is_verified_supplier' => false,
+                    'status' => 'active', 'vendor_type' => 'supplier',
+                    'is_verified_supplier' => \App\Domains\Platform\Models\PlatformSetting::get(\App\Domains\Platform\Models\PlatformSetting::SUPPLIER_AUTO_APPROVAL, false),
                 ]);
                 $owner = User::create([
                     'vendor_id' => $vendor->id, 'name' => $this->owner_name, 'email' => $this->owner_email,

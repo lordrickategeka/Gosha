@@ -37,6 +37,7 @@ class PlatformSetting extends Model
     const TRIAL_ENABLED = 'trial_enabled';
     const TRIAL_DEFAULT_DAYS = 'trial_default_days';
     const TRIAL_EXTEND_ALLOWED = 'trial_extend_allowed';
+    const SUPPLIER_AUTO_APPROVAL = 'supplier_auto_approval';
 
     const COMMISSION_PAYOUT_DAY = 'commission_payout_day';
     const COMMISSION_MIN_PAYOUT = 'commission_min_payout';

@@ -3,6 +3,7 @@
 namespace App\Domains\Platform\Livewire\Platform;
 
 use App\Domains\Platform\Models\PricingPlan;
+use App\Domains\Platform\Models\PlatformSetting;
 use Livewire\Component;
 
 class PlansComponent extends Component
@@ -78,6 +79,8 @@ class PlansComponent extends Component
     public $is_active = true;
 
     public $is_featured = false;
+
+    public bool $supplierAutoApproval = false;
 
     protected $rules = [
         'name' => 'required|string|max:255',
@@ -221,7 +224,16 @@ class PlansComponent extends Component
 
     public function render()
     {
+        $this->supplierAutoApproval = (bool) PlatformSetting::get(PlatformSetting::SUPPLIER_AUTO_APPROVAL, false);
         return view('livewire.platform.plans-component')
             ->layout('components.layouts.app', ['title' => 'Pricing Plans']);
+    }
+
+    public function toggleSupplierAutoApproval(): void
+    {
+        $enabled = ! (bool) PlatformSetting::get(PlatformSetting::SUPPLIER_AUTO_APPROVAL, false);
+        PlatformSetting::set(PlatformSetting::SUPPLIER_AUTO_APPROVAL, $enabled, 'boolean', 'marketplace');
+        $this->supplierAutoApproval = $enabled;
+        session()->flash('success', $enabled ? 'Supplier auto-approval enabled.' : 'Supplier auto-approval disabled.');
     }
 }
