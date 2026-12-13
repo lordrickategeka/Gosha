@@ -1,6 +1,9 @@
 import './bootstrap';
 
-// Shared progress indicator for navigation, forms, and Livewire actions.
+/* The shared processing indicator is defined in components/processing-indicator.
+ * Keeping one implementation prevents click and Livewire request counters from
+ * getting out of sync. */
+/*
 // It is deliberately lightweight so it also works on pages without Alpine.
 (() => {
     let pending = 0;
@@ -45,6 +48,7 @@ import './bootstrap';
 
     window.addEventListener('pageshow', () => { pending = 0; hide(); });
 })();
+*/
 
 // Guarded Alpine initialization: only initialize if not already present.
 // if (!window.Alpine) {
