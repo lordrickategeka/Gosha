@@ -91,7 +91,7 @@ class VendorRegistration extends Component
     public function sendVerificationCode(): void
     {
         $this->normalizeDetails();
-        $this->validate(['owner_email' => 'required|email|max:255|unique:users,email']);
+        $this->validate(['owner_email' => ['required', 'email', 'max:255', $this->ownerEmailRule()]]);
         try {
             app(SignupVerificationService::class)->request($this->verificationToken, $this->owner_email);
         } catch (ValidationException $exception) {
@@ -205,12 +205,20 @@ class VendorRegistration extends Component
         }
     }
 
+    protected function ownerEmailRule()
+    {
+        return Rule::unique('users', 'email')->where(function ($query) {
+            $query->whereNull('vendor_id')
+                ->orWhereNotIn('vendor_id', Vendor::onlyTrashed()->select('id'));
+        });
+    }
+
     protected function validateStep(int $step): void
     {
         $rules = match ($step) {
             1 => [
                 'vendor_name' => ['required', 'string', 'max:255'],
-                'vendor_email' => ['required', 'email', 'max:255', 'unique:vendors,email'],
+                'vendor_email' => ['required', 'email', 'max:255', Rule::unique('vendors', 'email')->whereNull('deleted_at')],
                 'vendor_phone' => ['nullable', 'string', 'max:50'],
                 'vendor_address' => ['nullable', 'string', 'max:500'],
                 ...($this->customizeBranch ? [
@@ -222,7 +230,7 @@ class VendorRegistration extends Component
             ],
             2 => [
                 'owner_name' => ['required', 'string', 'max:255'],
-                'owner_email' => ['required', 'email', 'max:255', 'unique:users,email'],
+                'owner_email' => ['required', 'email', 'max:255', $this->ownerEmailRule()],
                 'password' => ['required', 'string', 'max:255', Password::defaults(), 'confirmed'],
                 'owner_phone' => ['nullable', 'regex:/^\+[1-9][0-9]{7,14}$/'],
             ],
@@ -284,6 +292,45 @@ class VendorRegistration extends Component
                 $plan = PricingPlan::active()->lockForUpdate()->findOrFail($this->selectedPlanId);
                 if (! $this->canRegisterWith($plan)) {
                     throw ValidationException::withMessages(['selectedPlanId' => 'Please choose another available plan.']);
+                }
+                $deletedVendor = Vendor::onlyTrashed()->where('email', $this->vendor_email)->first();
+                $existingOwner = $deletedVendor
+                    ? User::where('vendor_id', $deletedVendor->id)->where('email', $this->owner_email)->first()
+                    : null;
+                if ($deletedVendor && $existingOwner) {
+                    $deletedVendor->restore();
+                    $deletedVendor->update([
+                        'name' => $this->vendor_name,
+                        'phone' => $this->vendor_phone,
+                        'address' => $this->vendor_address,
+                        'status' => 'active',
+                    ]);
+                    $existingOwner->update([
+                        'name' => $this->owner_name,
+                        'password' => Hash::make($this->password),
+                        'is_active' => true,
+                        'email_verified_at' => now(),
+                        'phone' => $this->owner_phone ?: null,
+                    ]);
+                    $branch = $deletedVendor->branches()->where('is_main', true)->first() ?? $deletedVendor->branches()->first();
+                    if (! $branch) {
+                        $branch = Branch::create([
+                            'vendor_id' => $deletedVendor->id,
+                            'name' => $this->customizeBranch ? $this->branch_name : 'Main Branch',
+                            'email' => $this->customizeBranch ? $this->branch_email : $this->vendor_email,
+                            'phone' => $this->customizeBranch ? $this->branch_phone : $this->vendor_phone,
+                            'address' => $this->customizeBranch ? $this->branch_address : $this->vendor_address,
+                            'is_active' => true, 'is_main' => true,
+                        ]);
+                        $existingOwner->branches()->attach($branch->id, ['is_primary' => true]);
+                    }
+                    $subscription = app(SelfServiceSubscriptionService::class)->start($deletedVendor, $plan);
+                    $deletedVendor->update([
+                        'status' => $subscription->isTrialing() ? 'trial' : 'active',
+                        'trial_ends_at' => $subscription->trial_ends_at,
+                    ]);
+
+                    return [$existingOwner, $branch, $subscription];
                 }
                 $vendor = Vendor::create([
                     // Different garages can share a business name; their workspace slugs must differ.

@@ -56,6 +56,14 @@ class Index extends Component
         session()->flash('success', "Vendor {$vendor->name} has been ".($vendor->is_verified_supplier ? 'verified' : 'unverified').' as a supplier.');
     }
 
+    public function restoreVendor(int $vendorId): void
+    {
+        $this->authorize('delete_vendors');
+        $vendor = Vendor::onlyTrashed()->findOrFail($vendorId);
+        $vendor->restore();
+        session()->flash('success', "Vendor {$vendor->name} was restored.");
+    }
+
     public function render()
     {
         $query = Vendor::withCount(['branches', 'users'])
@@ -80,6 +88,7 @@ class Index extends Component
         }
 
         $vendors = $query->latest()->paginate(10);
+        $deletedVendors = Vendor::onlyTrashed()->withCount('users')->latest('deleted_at')->get();
 
         $stats = [
             'total' => Vendor::count(),
@@ -88,6 +97,6 @@ class Index extends Component
             'suspended' => Vendor::where('status', 'suspended')->count(),
         ];
 
-        return view('livewire.platform.vendors.index', compact('vendors', 'stats'));
+        return view('livewire.platform.vendors.index', compact('vendors', 'stats', 'deletedVendors'));
     }
 }

@@ -46,6 +46,20 @@
         </div>
     </div>
 
+    @can('delete_vendors')
+        <div class="gh-card gh-card--pad">
+            <div class="gh-card__title" style="margin-bottom:6px;">Deleted vendors / garages</div>
+            <p class="gh-muted" style="font-size:12px; margin-bottom:12px;">Deleted accounts remain here for recovery. Reusing the same email during registration requires fresh OTP verification and reactivates the account.</p>
+            <div class="gh-table-scroll"><table class="gh-table"><thead><tr><th>Vendor</th><th>Email</th><th>Deleted</th><th></th></tr></thead><tbody>
+                @forelse($deletedVendors as $deletedVendor)
+                    <tr><td style="font-weight:700;">{{ $deletedVendor->name }}</td><td>{{ $deletedVendor->email }}</td><td class="gh-muted">{{ $deletedVendor->deleted_at?->format('d M Y H:i') }}</td><td style="text-align:right;"><button wire:click="restoreVendor({{ $deletedVendor->id }})" wire:confirm="Restore this vendor now?" class="gh-btn gh-btn--sm">Restore</button></td></tr>
+                @empty
+                    <tr><td colspan="4" class="gh-muted" style="text-align:center; padding:20px;">No deleted vendors.</td></tr>
+                @endforelse
+            </tbody></table></div>
+        </div>
+    @endcan
+
     <div class="gh-card gh-card--flush">
         <div class="gh-table-scroll">
             <table class="gh-table">
