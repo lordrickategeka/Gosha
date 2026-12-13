@@ -75,7 +75,7 @@
                 </div>
             </div>
             @else
-                <p class="gh-hint" style="margin-top:16px;">{{ $selectedProvider === 'cream_theme' ? 'Cream Theme receives Flutterwave webhooks. GarageHQ confirms checkout results through its partner API and reconciles pending payments automatically.' : 'The connection test checks service health and partner authentication without sending a code. Use signup verification to check delivery. Enable SMS only when its provider is ready.' }}</p>
+                <p class="gh-hint" style="margin-top:16px;">{{ $selectedProvider === 'cream_theme' ? 'ComHub receives Flutterwave webhooks. GarageHQ confirms checkout results through the ComHub partner API and reconciles pending payments automatically.' : 'The connection test checks service health and partner authentication without sending a code. Use signup verification to check delivery. Enable SMS only when its provider is ready.' }}</p>
             @endif
 
             @if ($selectedProvider === 'whatsapp' && $selectedIntegration)
@@ -157,7 +157,7 @@
     @if($selectedProvider === 'cream_theme')
         <section class="gh-card gh-card--pad">
             <h2 class="gh-card__title">Subscription email delivery</h2>
-            <p class="gh-muted">Welcome messages, trial reminders and receipts are sent by the billing scheduler. The test/live payment setting must match the partner environment in Cream Theme.</p>
+            <p class="gh-muted">Welcome messages, trial reminders and receipts are sent by the billing scheduler. The test/live payment setting must match the ComHub partner environment.</p>
             <div class="gh-table-scroll"><table class="gh-table">
                 <thead><tr><th>Event</th><th>Status</th><th>Attempts</th><th>Details</th><th></th></tr></thead>
                 <tbody>@forelse($deliveryNotices as $notice)

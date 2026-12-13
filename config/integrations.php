@@ -4,8 +4,8 @@ return [
     'ca_bundle' => env('INTEGRATIONS_CA_BUNDLE'),
     'providers' => [
         'cream_theme' => [
-            'label' => 'Cream Theme',
-            'description' => 'Partner API for Flutterwave hosted checkout and transactional email. Environment must match the partner setting in Cream Theme.',
+            'label' => 'ComHub payments',
+            'description' => 'ComHub partner API for Flutterwave hosted checkout and subscription email. ComHub owns the Flutterwave credentials; GarageHQ stores only the ComHub partner credentials.',
             'fields' => [
                 ['key' => 'base_url', 'label' => 'API base URL (without /api)', 'type' => 'text', 'required' => true],
                 ['key' => 'api_key', 'label' => 'Partner API key', 'type' => 'password', 'required' => true],
