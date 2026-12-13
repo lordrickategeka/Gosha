@@ -41,6 +41,13 @@ class Login extends Component
             return;
         }
 
+        if (! $user->is_platform_user && ! $user->vendor) {
+            Auth::logout();
+            $this->addError('email', 'This organization account is no longer available. Please contact support.');
+
+            return;
+        }
+
         if (! $user->is_platform_user && $user->vendor) {
             if ($user->vendor->status === 'suspended') {
                 Auth::logout();

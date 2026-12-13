@@ -47,6 +47,9 @@ class EnforceSubscriptionAccess
         }
 
         $vendor = $user->vendor;
+        if (! $vendor) {
+            abort(403, 'This organization account is no longer available.');
+        }
         if ($vendor?->vendor_type === 'supplier' && ($request->route()?->getName() === 'dashboard' || str_starts_with($request->route()?->getName() ?? '', 'supplier.'))) {
             // Supplier writes have plan guards; dashboard, catalog and existing orders remain available.
             return $next($request);
