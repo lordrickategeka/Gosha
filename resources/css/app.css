@@ -2,6 +2,105 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Copper authentication theme, adapted from detheme/garagehq-auth.css. */
+.auth-body {
+    --auth-ink: #261811;
+    --auth-quiet: #695b52;
+    --auth-rule: #e9ded5;
+    --auth-copper: #95471f;
+    background: #efeae4;
+    color: var(--auth-ink);
+}
+
+.auth-shell {
+    width: min(1390px, calc(100% - 48px));
+    min-height: calc(100svh - 48px);
+    margin: 24px auto;
+    overflow: hidden;
+    border: 1px solid #dfd1c5;
+    border-radius: 22px;
+    background: #fffdfa;
+    box-shadow: 0 14px 45px #47271014;
+}
+
+.auth-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 650px;
+    color: #fff1df;
+    background: #2c130b;
+}
+
+.auth-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, #1a0a0573, transparent 70%), url('/images/garagehq-auth-banner.png') center/cover no-repeat;
+    opacity: .82;
+}
+
+.auth-hero > div {
+    position: relative;
+    z-index: 1;
+}
+
+.auth-hero .text-primary-content\/70 {
+    color: #ffe0c5;
+}
+
+.auth-form-side {
+    background: #fffdfa;
+}
+
+.auth-form-wrap {
+    padding: 28px 0;
+}
+
+.auth-form-wrap .card {
+    border: 1px solid var(--auth-rule);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px #47271012;
+}
+
+.auth-form-wrap input:not([type="checkbox"]):not([type="radio"]),
+.auth-form-wrap select {
+    border-color: #d9ccc2;
+    background: #fff;
+    color: var(--auth-ink);
+}
+
+.auth-form-wrap input:focus,
+.auth-form-wrap select:focus,
+.auth-form-wrap textarea:focus {
+    border-color: #a7562b;
+    outline: 3px solid #a7562b33;
+    outline-offset: 1px;
+}
+
+.auth-form-wrap .btn-primary {
+    border-color: var(--auth-copper);
+    background: var(--auth-copper);
+}
+
+.auth-form-wrap .btn-primary:hover {
+    border-color: #793719;
+    background: #793719;
+}
+
+@media (max-width: 1023px) {
+    .auth-shell {
+        width: min(720px, calc(100% - 24px));
+        min-height: calc(100svh - 24px);
+        margin: 12px auto;
+    }
+
+    .auth-form-wrap {
+        padding: 20px 0;
+    }
+}
+
 
 @source "../**/*.blade.php";
 @source "../**/*.js";
