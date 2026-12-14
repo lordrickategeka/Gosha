@@ -20,9 +20,9 @@
     @include('components.processing-indicator')
 </head>
 <body class="auth-body min-h-screen">
-    <div class="auth-shell min-h-screen flex">
+    <div class="auth-shell">
         <!-- Left side - Branding -->
-        <div class="auth-hero hidden lg:flex {{ ($wide ?? false) ? 'lg:w-1/3' : 'lg:w-1/2' }} items-center justify-center p-12">
+        <div class="auth-hero">
             <div class="max-w-md text-primary-content">
                 <img src="{{ asset('images/garagehq-auth-banner.png') }}" alt="GarageHQ garage management platform" class="w-full max-h-[34rem] object-cover rounded-3xl shadow-2xl mb-8">
                 <div class="flex items-center gap-4 mb-8">
@@ -73,15 +73,8 @@
         </div>
 
         <!-- Right side - Auth Form -->
-        <div class="auth-form-side flex-1 flex items-center justify-center p-4 sm:p-8 min-w-0">
-            <div class="auth-form-wrap w-full {{ ($wide ?? false) ? 'max-w-3xl' : 'max-w-md' }}">
-                <!-- Mobile Logo -->
-                <div class="lg:hidden flex items-center justify-center gap-3 mb-8">
-                    <img src="{{ asset('images/garagehq-logo.png') }}" alt="GarageHQ" class="w-full max-w-[15rem] h-auto">
-                </div>
-
-                <img src="{{ asset('images/garagehq-auth-banner.png') }}" alt="GarageHQ garage management platform" class="lg:hidden w-full max-h-64 object-cover rounded-2xl shadow-lg mb-6">
-
+        <div class="auth-form-side">
+            <div class="auth-form-wrap">
                 {{ $slot }}
             </div>
         </div>
