@@ -14,10 +14,10 @@
 
 .auth-shell {
     display: grid;
-    grid-template-columns: minmax(0, .92fr) minmax(0, 1fr);
-    width: min(1390px, calc(100% - 48px));
-    min-height: calc(100svh - 90px);
-    margin: 0 auto 24px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: min(1040px, calc(100% - 48px));
+    min-height: calc(100svh - 48px);
+    margin: 24px auto;
     overflow: hidden;
     border: 1px solid #dfd1c5;
     border-radius: 22px;
@@ -25,94 +25,57 @@
     box-shadow: 0 14px 45px #47271014;
 }
 
+.auth-shell--wide {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    width: min(1390px, calc(100% - 48px));
+}
+
 .auth-hero {
     position: relative;
-    isolation: isolate;
     overflow: hidden;
     min-height: 650px;
     color: #fff1df;
     background: #2c130b;
 }
 
-.auth-hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(180deg, #1a0a0573, transparent 70%), url('/images/garagehq-auth-banner.png') center bottom/cover no-repeat;
-}
-
 .auth-hero > div {
-    position: relative;
-    z-index: 1;
     width: 100%;
-    max-width: 570px;
-    margin: 0 auto;
-    padding: clamp(88px, 18vh, 175px) 12% 0;
-    text-align: left;
+    max-width: none;
+    padding: 0;
 }
 
 .auth-hero > div > img:first-child {
-    display: none;
-}
-
-.auth-hero > div > .flex {
     display: block;
-    margin-bottom: 0;
-}
-
-.auth-hero > div > .flex img {
-    display: block;
-    width: min(100%, 310px);
+    width: 100%;
+    height: auto;
+    max-height: none;
     margin: 0;
+    border-radius: 0;
+    box-shadow: none;
 }
 
-.auth-hero > div > .flex > div {
-    margin-top: 22px;
-}
-
-.auth-hero > div > .flex > div p {
-    display: none;
-}
-
-.auth-hero > div > .flex::after {
-    display: block;
-    max-width: 430px;
-    margin: 25px 0 17px;
-    color: #ffe0c5;
-    content: "Run your garage with clarity.";
-    font-size: clamp(2rem, 4vw, 3.8rem);
-    font-weight: 700;
-    letter-spacing: -.055em;
-    line-height: 1.02;
-}
-
+.auth-hero > div > .flex,
 .auth-hero > div > .space-y-6 {
     display: none;
-}
-
-.auth-hero .text-primary-content\/70 {
-    color: #ffe0c5;
 }
 
 .auth-form-side {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: clamp(28px, 4.2vw, 66px);
+    padding: clamp(24px, 3vw, 48px);
     background: #fffdfa;
 }
 
 .auth-form-wrap {
     width: min(100%, 440px);
     margin: auto;
-    padding: 34px 0;
+    padding: 28px 0;
 }
 
-.auth-form-wrap > .grid { display: block; }
-.auth-form-wrap > .grid > .card,
-.auth-form-wrap > .grid > section { width: 100%; max-width: 440px; margin-inline: auto; }
-.auth-form-wrap > .grid > section { margin-top: 28px; }
+.auth-form-wrap--wide {
+    width: min(100%, 768px);
+}
 
 .auth-form-wrap .card {
     border: 1px solid var(--auth-rule);
@@ -147,9 +110,21 @@
 
 @media (max-width: 1023px) {
     .auth-shell {
-        width: min(1390px, calc(100% - 24px));
+        grid-template-columns: minmax(0, 1fr);
+        width: min(820px, calc(100% - 24px));
         min-height: calc(100svh - 36px);
-        margin: 0 auto 12px;
+        margin: 12px auto;
+    }
+
+    .auth-hero {
+        min-height: 300px;
+        max-height: 300px;
+    }
+
+    .auth-hero > div > img:first-child {
+        height: 300px;
+        object-fit: cover;
+        object-position: center 32%;
     }
 
     .auth-form-wrap {
@@ -157,19 +132,12 @@
     }
 }
 
-@media (max-width: 790px) {
-    .auth-shell { grid-template-columns: 1fr; }
-    .auth-hero { min-height: 260px; }
-    .auth-hero::before { background-position: center 78%; }
-    .auth-hero > div {
-        max-width: none;
-        padding: 36px 8% 42px;
-        background: linear-gradient(90deg, #200e07d9, #200e0712);
-    }
-    .auth-hero > div > .flex img { width: 175px; }
-    .auth-hero > div > .flex::after { margin: 14px 0 7px; font-size: 2.15rem; }
-    .auth-form-side { padding: 24px; }
-    .auth-form-wrap { padding: 26px 0; }
+@media (max-width: 639px) {
+    .auth-shell { width: 100%; min-height: 100svh; margin: 0; border: 0; border-radius: 0; }
+    .auth-hero { min-height: 220px; max-height: 220px; }
+    .auth-hero > div > img:first-child { height: 220px; }
+    .auth-form-side { padding: 20px 16px; }
+    .auth-form-wrap { padding: 16px 0; }
 }
 
 

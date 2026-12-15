@@ -20,7 +20,7 @@
     @include('components.processing-indicator')
 </head>
 <body class="auth-body min-h-screen">
-    <div class="auth-shell">
+    <div class="auth-shell {{ ($wide ?? false) ? 'auth-shell--wide' : '' }}">
         <!-- Left side - Branding -->
         <div class="auth-hero">
             <div class="max-w-md text-primary-content">
@@ -74,7 +74,7 @@
 
         <!-- Right side - Auth Form -->
         <div class="auth-form-side">
-            <div class="auth-form-wrap">
+            <div class="auth-form-wrap {{ ($wide ?? false) ? 'auth-form-wrap--wide' : '' }}">
                 {{ $slot }}
             </div>
         </div>
