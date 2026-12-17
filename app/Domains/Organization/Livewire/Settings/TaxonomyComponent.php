@@ -280,6 +280,8 @@ class TaxonomyComponent extends Component
         }
 
         $vendorId = auth()->user()->vendor_id;
+        $addedCount = 0;
+        $skippedCount = 0;
 
         $vendorGroup = ServiceCategory::firstOrCreate(
             ['vendor_id' => $vendorId, 'name' => $group->name],
@@ -287,7 +289,7 @@ class TaxonomyComponent extends Component
         );
 
         foreach ($group->activities->whereIn('id', $selectedActivityIds) as $activity) {
-            ServiceType::firstOrCreate(
+            $serviceType = ServiceType::firstOrCreate(
                 ['vendor_id' => $vendorId, 'service_category_id' => $vendorGroup->id, 'name' => $activity->name],
                 [
                     'service_catalogue_activity_id' => $activity->id,
@@ -297,12 +299,20 @@ class TaxonomyComponent extends Component
                     'is_active' => true,
                 ]
             );
+
+            if ($serviceType->wasRecentlyCreated) {
+                $addedCount++;
+            } else {
+                $skippedCount++;
+            }
         }
 
         $this->catalogueGroupId = null;
         $this->selectedCatalogueActivityIds = [];
         $this->showCataloguePreview = false;
-        session()->flash('message', "{$group->name} has been added to your service setup.");
+        session()->flash('message', $skippedCount > 0
+            ? "{$addedCount} activities added. {$skippedCount} already existed and were skipped."
+            : "{$addedCount} activities from {$group->name} have been added to your service setup.");
     }
 
     public function previewCatalogueGroup(): void
