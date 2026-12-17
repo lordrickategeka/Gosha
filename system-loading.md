@@ -13,6 +13,7 @@ This file tracks performance work for GarageHQ. The goal is to improve perceived
 
 - [x] Use Livewire navigation for internal sidebar and Quick access links.
 - [x] Avoid recalculating the authorized Quick access module tree more than once per request.
+- [x] Cache the admin tenant-health summary for 30 seconds.
 - [ ] Profile the slowest pages before making larger changes.
 
 ## Planned improvements

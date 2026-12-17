@@ -12,7 +12,9 @@ class ModuleRegistry
      */
     public static function all(): array
     {
-        return [
+        static $modules;
+
+        return $modules ??= [
             [
                 'key' => 'work',
                 'name' => 'Work Orders',
