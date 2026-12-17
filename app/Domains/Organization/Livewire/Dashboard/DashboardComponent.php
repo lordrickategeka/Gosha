@@ -10,6 +10,7 @@ use App\Domains\Operations\Models\ServiceBay;
 use App\Domains\Operations\Models\WashBay;
 use App\Domains\Operations\Models\WashOrder;
 use App\Domains\Operations\Models\WorkOrder;
+use App\Domains\Platform\Models\Vendor;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
@@ -80,6 +81,57 @@ class DashboardComponent extends Component
             'expenses' => $expenses,
             'profit' => $revenue - $expenses,
         ];
+    }
+
+    /**
+     * Platform users need a tenant-level view of subscription health. This is
+     * intentionally calculated per vendor, not per subscription/invoice, so
+     * historical or duplicate billing rows cannot inflate the dashboard.
+     */
+    public function getTenantStatsProperty(): array
+    {
+        if (! auth()->user()?->isPlatformUser()) {
+            return [];
+        }
+
+        $stats = [
+            'active' => ['total' => 0, 'garage' => 0, 'supplier' => 0, 'other' => 0],
+            'inactive' => ['total' => 0, 'garage' => 0, 'supplier' => 0, 'other' => 0],
+            'expired' => ['total' => 0, 'garage' => 0, 'supplier' => 0, 'other' => 0],
+        ];
+
+        Vendor::query()->with(['subscriptions' => fn ($query) => $query->latest('id')])
+            ->get()
+            ->each(function (Vendor $vendor) use (&$stats): void {
+                $subscription = $vendor->subscriptions->first(function ($subscription): bool {
+                    return in_array($subscription->status, ['active', 'trial'], true)
+                        && (! $subscription->current_period_end || $subscription->current_period_end->isFuture());
+                })
+                    ?? $vendor->subscriptions->first(function ($subscription): bool {
+                        return $subscription->status === 'past_due'
+                            && (! $subscription->grace_ends_at || $subscription->grace_ends_at->isFuture());
+                    })
+                    ?? $vendor->subscriptions->first();
+                $active = $subscription && in_array($subscription->status, ['active', 'trial'], true)
+                    && (! $subscription->current_period_end || $subscription->current_period_end->isFuture());
+                $expired = $subscription && (
+                    $subscription->status === 'expired'
+                    || (in_array($subscription->status, ['active', 'trial'], true)
+                        && $subscription->current_period_end?->isPast())
+                    || ($vendor->trial_ends_at?->isPast() && $subscription->status === 'trial')
+                );
+                $status = $active ? 'active' : ($expired ? 'expired' : 'inactive');
+                $type = match ($vendor->vendor_type) {
+                    'garage', 'car_wash' => 'garage',
+                    'supplier' => 'supplier',
+                    default => 'other',
+                };
+
+                $stats[$status]['total']++;
+                $stats[$status][$type]++;
+            });
+
+        return $stats;
     }
 
     public function getServiceBaysProperty()

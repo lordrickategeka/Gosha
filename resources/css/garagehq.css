@@ -368,7 +368,7 @@
 .gh-mega-menu__tile-icon--error   { background: var(--gh-error-bg);   color: var(--gh-error); }
 .gh-mega-menu__tile-icon--violet  { background: var(--gh-violet-bg);  color: var(--gh-violet); }
 .gh-mega-menu__tile-icon--teal    { background: var(--gh-teal-bg);    color: var(--gh-teal); }
-.gh-mega-menu__tile-name { font-size: 12.5px; font-weight: 700; line-height: 1.2; }
+.gh-mega-menu__tile-name { font-size: 12.5px; font-weight: 700; line-height: 1.2; color: #000; }
 .gh-mega-menu__tile-links { display: flex; flex-wrap: wrap; gap: 5px; }
 .gh-mega-menu__chip {
   font-size: 10.5px; font-weight: 600;

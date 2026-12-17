@@ -40,6 +40,29 @@
         </div>
     </div>
 
+    @if(auth()->user()?->isPlatformUser())
+        <div class="gh-card gh-card--pad gh-stack" style="gap:14px;">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+                <div>
+                    <div class="gh-eyebrow">Tenant health</div>
+                    <div class="gh-card__title" style="margin-top:4px;">Operations overview</div>
+                    <p class="gh-muted" style="font-size:12px; margin:5px 0 0;">Current access status across garages and suppliers.</p>
+                </div>
+                <span class="gh-badge gh-badge--info">Platform Admin · No expiry</span>
+            </div>
+
+            <div class="gh-grid-3">
+                @foreach(['active' => 'Active', 'inactive' => 'Inactive', 'expired' => 'Expired'] as $status => $label)
+                    <div class="gh-stat" style="padding:14px; border:1px solid var(--gh-base-300); border-radius:var(--gh-radius-md);">
+                        <span class="gh-stat__label">{{ $label }} tenants</span>
+                        <span class="gh-stat__value">{{ $this->tenantStats[$status]['total'] }}</span>
+                        <span class="gh-stat__sub">{{ $this->tenantStats[$status]['garage'] }} garages · {{ $this->tenantStats[$status]['supplier'] }} suppliers</span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     <div class="gh-grid-2">
         <!-- Service Bays -->
         <div class="gh-card gh-card--pad gh-stack" style="gap:14px;">
