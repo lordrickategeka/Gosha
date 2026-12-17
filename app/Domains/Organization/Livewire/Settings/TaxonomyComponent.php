@@ -30,6 +30,8 @@ class TaxonomyComponent extends Component
         $this->serviceOnly = request()->routeIs('master-data.services');
         if ($this->serviceOnly) {
             $this->section = 'service_setup';
+        } elseif ($this->section === 'service_setup') {
+            $this->section = 'inventory_categories';
         }
         if (in_array($this->section, ['service_types', 'service_categories'], true)) {
             $this->section = 'service_setup';
@@ -95,7 +97,7 @@ class TaxonomyComponent extends Component
 
     public function setSection(string $section): void
     {
-        $allowed = $this->serviceOnly ? ['service_setup'] : ['inventory_categories', 'inventory_types', 'service_setup'];
+        $allowed = $this->serviceOnly ? ['service_setup'] : ['inventory_categories', 'inventory_types'];
 
         if (! in_array($section, $allowed, true)) {
             return;

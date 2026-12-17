@@ -18,9 +18,6 @@
             <button type="button" wire:click="setSection('inventory_types')" class="gh-chip gh-chip--round {{ $section === 'inventory_types' ? 'is-active' : '' }}">
                 Inventory Types <span class="gh-badge {{ $section === 'inventory_types' ? 'gh-badge--primary' : '' }}" style="margin-left:4px;">{{ $inventoryTypes->count() }}</span>
             </button>
-            <button type="button" wire:click="setSection('service_setup')" class="gh-chip gh-chip--round {{ $section === 'service_setup' ? 'is-active' : '' }}">
-                Service setup <span class="gh-badge {{ $section === 'service_setup' ? 'gh-badge--primary' : '' }}" style="margin-left:4px;">{{ $serviceCategories->count() }} groups · {{ $serviceTypes->count() }} activities</span>
-            </button>
         </div>@endunless
     </div>
 
