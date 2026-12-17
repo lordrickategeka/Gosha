@@ -7,6 +7,8 @@ use App\Domains\Inventory\Models\InventoryType;
 use App\Domains\ServiceConfig\Models\ServiceCategory;
 use App\Domains\ServiceConfig\Models\ServiceType;
 use App\Shared\Helpers\NumberGeneratorHelper;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -221,7 +223,18 @@ class TaxonomyComponent extends Component
     public function deleteServiceActivity(int $id): void
     {
         $activity = ServiceType::findOrFail($id);
-        if ($activity->jobCards()->exists() || $activity->commissionPriceLists()->exists()) {
+        $isInUse = false;
+
+        // These are optional/legacy tables. Do not resolve relationships that
+        // point to tables which are not part of the current schema.
+        foreach (['mechanical_works', 'commission_price_lists'] as $table) {
+            if (Schema::hasTable($table) && DB::table($table)->where('service_type_id', $activity->id)->exists()) {
+                $isInUse = true;
+                break;
+            }
+        }
+
+        if ($isInUse) {
             session()->flash('message', 'This activity is already in use. Deactivate it instead of deleting it.');
             return;
         }
