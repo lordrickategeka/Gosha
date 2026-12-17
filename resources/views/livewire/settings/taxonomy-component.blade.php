@@ -268,12 +268,14 @@
                     @forelse($serviceCategories as $group)
                         @forelse($group->activities as $activity)
                             <tr>
-                                <td><strong>{{ $group->name }}</strong>@if($loop->first && $group->description)<div class="gh-muted" style="font-size:11px;">{{ $group->description }}</div>@endif</td>
+                                @if($loop->first)
+                                    <td rowspan="{{ $group->activities->count() }}" style="vertical-align:top;"><strong>{{ $group->name }}</strong>@if($group->description)<div class="gh-muted" style="font-size:11px;">{{ $group->description }}</div>@endif<div style="margin-top:8px;"><button type="button" wire:click="editServiceGroup({{ $group->id }})" class="gh-btn gh-btn--sm">Edit group</button></div></td>
+                                @endif
                                 <td><strong>{{ $activity->name }}</strong>@if($activity->description)<div class="gh-muted" style="font-size:11px;">{{ $activity->description }}</div>@endif</td>
                                 <td>{{ $activity->price === null ? 'Set later' : 'UGX '.number_format($activity->price, 0) }}</td>
                                 <td>{{ $activity->estimated_duration ? $activity->estimated_duration.' min' : 'Set later' }}</td>
                                 <td><span class="gh-badge {{ $activity->is_active ? 'gh-badge--success' : 'gh-badge--warning' }}">{{ $activity->is_active ? 'Active' : 'Inactive' }}</span></td>
-                                <td style="text-align:right; white-space:nowrap;">@if($loop->first)<button type="button" wire:click="editServiceGroup({{ $group->id }})" class="gh-btn gh-btn--sm">Edit group</button>@endif <button type="button" wire:click="editServiceActivity({{ $activity->id }})" class="gh-btn gh-btn--sm">Edit</button><button type="button" wire:click="deleteServiceActivity({{ $activity->id }})" class="gh-btn gh-btn--sm" style="color:var(--gh-error);">Delete</button></td>
+                                <td style="text-align:right; white-space:nowrap;"><button type="button" wire:click="editServiceActivity({{ $activity->id }})" class="gh-btn gh-btn--sm">Edit</button><button type="button" wire:click="deleteServiceActivity({{ $activity->id }})" class="gh-btn gh-btn--sm" style="color:var(--gh-error);">Delete</button></td>
                             </tr>
                         @empty
                             <tr><td><strong>{{ $group->name }}</strong>@if($group->description)<div class="gh-muted" style="font-size:11px;">{{ $group->description }}</div>@endif</td><td class="gh-muted">No activities yet</td><td>—</td><td>—</td><td><span class="gh-badge {{ $group->is_active ? 'gh-badge--success' : 'gh-badge--warning' }}">{{ $group->is_active ? 'Active' : 'Inactive' }}</span></td><td style="text-align:right; white-space:nowrap;"><button type="button" wire:click="editServiceGroup({{ $group->id }})" class="gh-btn gh-btn--sm">Edit group</button><button type="button" wire:click="deleteServiceGroup({{ $group->id }})" class="gh-btn gh-btn--sm" style="color:var(--gh-error);">Delete</button></td></tr>
