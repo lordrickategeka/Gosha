@@ -139,6 +139,16 @@ class RegistrationTest extends TestCase
         $this->assertSame(0, auth()->user()->vendor->activeSubscription->invoices()->count());
     }
 
+    public function test_registration_uses_the_selected_plan_trial_length(): void
+    {
+        $plan = $this->plan(['trial_days' => 7]);
+
+        $this->wizard($plan)->call('register')->assertRedirect(route('dashboard'));
+
+        $subscription = auth()->user()->vendor->activeSubscription;
+        $this->assertTrue($subscription->trial_ends_at->equalTo($subscription->current_period_start->copy()->addDays(7)));
+    }
+
     public function test_paid_plan_displays_tax_and_routes_to_its_invoice(): void
     {
         PlatformSetting::set(PlatformSetting::PLATFORM_TAX_RATE, 18, 'float');

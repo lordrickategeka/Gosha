@@ -37,11 +37,22 @@ class SubscriptionComponent extends Component
         $service = app(\App\Domains\Platform\Services\SelfServiceSubscriptionService::class);
         $subscription = $service->current($vendor);
         $plan = PricingPlan::where('is_active', true)->findOrFail($planId);
+        $renewingRestrictedSubscription = $subscription
+            && $service->restricted($subscription)
+            && $subscription->pricing_plan_id === $plan->id;
         if (! $subscription && $vendor->vendor_type === 'supplier') {
             $service->start($vendor, $plan);
         } else {
             abort_unless($subscription, 404);
-            $service->purchaseInvoice($subscription, $plan);
+            $invoice = $service->purchaseInvoice($subscription, $plan);
+            if ($renewingRestrictedSubscription) {
+                try {
+                    return redirect()->away(app(\App\Domains\Platform\Services\CreamThemePaymentService::class)
+                        ->checkout($invoice, auth()->user()));
+                } catch (\RuntimeException $exception) {
+                    session()->flash('error', $exception->getMessage());
+                }
+            }
         }
 
         $this->showPlans = false;

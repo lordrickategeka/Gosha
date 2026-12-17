@@ -363,7 +363,8 @@ class VendorRegistration extends Component
                     'trial_ends_at' => $subscription->trial_ends_at,
                 ]);
                 if ($subscription->isTrialing()) {
-                    app(SelfServiceSubscriptionService::class)->notice($subscription, 'trial-started', 'Your 14-day GarageHQ trial has started',
+                    $trialDays = now()->diffInDays($subscription->trial_ends_at);
+                    app(SelfServiceSubscriptionService::class)->notice($subscription, 'trial-started', 'Your '.$trialDays.'-day GarageHQ trial has started',
                         'Welcome! Your free trial ends on '.$subscription->trial_ends_at->format('d M Y H:i T').'. No card is required and no automatic charge will be taken. Choose a paid subscription in Billing to continue after your trial.');
                 }
 

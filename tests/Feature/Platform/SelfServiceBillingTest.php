@@ -123,6 +123,25 @@ class SelfServiceBillingTest extends TestCase
         Livewire::test(SubscriptionComponent::class)->call('changePlan', $this->subscription->pricing_plan_id)->assertHasErrors('plan');
     }
 
+    public function test_renew_this_plan_starts_flutterwave_checkout(): void
+    {
+        $this->travelTo($this->subscription->trial_ends_at);
+        $plan = $this->paidPlan(['name' => 'Renewal plan']);
+        $this->subscription->update(['pricing_plan_id' => $plan->id]);
+        $this->actingAs($this->owner);
+        Http::fake(function ($request) {
+            return Http::response([
+                'txRef' => 'pay_renewal', 'reference' => $request['reference'],
+                'environment' => 'test', 'status' => 'pending', 'amount' => 100000,
+                'currency' => 'UGX', 'checkoutUrl' => 'https://checkout.flutterwave.com/renewal',
+            ], 201);
+        });
+
+        Livewire::test(SubscriptionComponent::class)
+            ->call('changePlan', $this->subscription->pricing_plan_id)
+            ->assertRedirect('https://checkout.flutterwave.com/renewal');
+    }
+
     public function test_expired_accounts_are_blocked_from_operational_api_routes(): void
     {
         $this->travelTo($this->subscription->trial_ends_at);

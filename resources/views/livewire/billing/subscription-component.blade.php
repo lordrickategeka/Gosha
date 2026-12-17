@@ -16,7 +16,7 @@
                 <div class="flex items-start justify-between flex-wrap gap-2">
                     <div>
                         <h2 class="card-title">{{ $subscription->plan->name }}</h2>
-                        <p class="text-base-content/60">{{ $subscription->plan->is_trial ? 'UGX 0 for 14 days · No card required' : $subscription->plan->getFormattedPriceAttribute() }}</p>
+                        <p class="text-base-content/60">{{ $subscription->plan->is_trial ? 'UGX 0 for '.$subscription->plan->trial_days.' days · No card required' : $subscription->plan->getFormattedPriceAttribute() }}</p>
                     </div>
                     <span class="badge {{ match($subscription->status) {
                         'active' => 'badge-success',

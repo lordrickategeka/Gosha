@@ -14,6 +14,11 @@ use Illuminate\Validation\ValidationException;
 
 class SelfServiceSubscriptionService
 {
+    private function trialDays(PricingPlan $plan): int
+    {
+        return max(1, (int) $plan->trial_days);
+    }
+
     public function audience(?Vendor $vendor): string
     {
         return $vendor?->vendor_type === 'supplier' ? 'supplier' : 'garage';
@@ -43,12 +48,14 @@ class SelfServiceSubscriptionService
             throw ValidationException::withMessages(['selectedPlanId' => 'The free trial is available only once per business.']);
         }
         $awaitingApproval = $vendor->vendor_type === 'supplier' && ! $vendor->is_verified_supplier;
+        $trialing = $plan->is_trial && ! $awaitingApproval;
+        $trialEnd = $trialing ? now()->addDays($this->trialDays($plan)) : null;
         $subscription = VendorSubscription::create([
             'vendor_id' => $vendor->id, 'pricing_plan_id' => $plan->id, 'self_service' => true,
-            'status' => $plan->is_trial && ! $awaitingApproval ? 'trial' : 'paused', 'auto_renew' => false,
-            'trial_ends_at' => $plan->is_trial && ! $awaitingApproval ? now()->addDays(14) : null,
-            'current_period_start' => $plan->is_trial && ! $awaitingApproval ? now() : null,
-            'current_period_end' => $plan->is_trial && ! $awaitingApproval ? now()->addDays(14) : null,
+            'status' => $trialing ? 'trial' : 'paused', 'auto_renew' => false,
+            'trial_ends_at' => $trialEnd,
+            'current_period_start' => $trialing ? now() : null,
+            'current_period_end' => $trialEnd,
         ]);
         $vendor->update(['pricing_plan_id' => $plan->id, 'trial_ends_at' => $subscription->trial_ends_at]);
         if (! $plan->is_trial && ! $awaitingApproval) {
@@ -74,7 +81,7 @@ class SelfServiceSubscriptionService
                 return;
             }
             if ($subscription->plan->is_trial) {
-                $end = now()->addDays(14);
+                $end = now()->addDays($this->trialDays($subscription->plan));
                 $subscription->update(['status' => 'trial', 'current_period_start' => now(), 'current_period_end' => $end, 'trial_ends_at' => $end]);
                 $vendor->update(['trial_ends_at' => $end]);
                 $this->notice($subscription, 'trial-started', 'Your supplier trial has started',
