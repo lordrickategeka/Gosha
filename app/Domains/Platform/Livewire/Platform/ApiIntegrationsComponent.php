@@ -14,6 +14,8 @@ class ApiIntegrationsComponent extends Component
 
     public bool $isActive = false;
 
+    public bool $showKey = false;
+
     public ?string $webhookUrl = null;
 
     public ?string $webhookSecret = null;
@@ -50,6 +52,55 @@ class ApiIntegrationsComponent extends Component
 
         $this->selectedProvider = $provider;
         $this->hydrateFormForProvider($provider);
+    }
+
+    public function revealKey(): void
+    {
+        $this->showKey = true;
+    }
+
+    public function hideKey(): void
+    {
+        $this->showKey = false;
+    }
+
+    public function rotateKey(): void
+    {
+        if ($this->selectedProvider !== 'onepass') {
+            return;
+        }
+
+        // The partner key is issued by OnePass; GarageHQ cannot generate a
+        // valid replacement locally. Clear the old key so a newly issued key
+        // must be pasted and saved, instead of pretending a random key works.
+        $this->credentials['api_key'] = '';
+        $this->showKey = true;
+        $this->isActive = false;
+        session()->flash('success', 'The old OnePass key was cleared. Paste the new key from OnePass and save the integration.');
+    }
+
+    public function deleteKey(): void
+    {
+        if ($this->selectedProvider !== 'onepass') {
+            return;
+        }
+
+        $integration = ApiIntegration::query()->where('provider', 'onepass')->first();
+        if ($integration) {
+            $credentials = $integration->credentials;
+            unset($credentials['api_key']);
+            $integration->update(['credentials' => $credentials, 'is_active' => false]);
+            $integration->logs()->create([
+                'action' => 'delete_key',
+                'status' => 'success',
+                'details' => ['provider' => 'onepass'],
+            ]);
+        }
+
+        unset($this->credentials['api_key']);
+        $this->isActive = false;
+        $this->showKey = false;
+        session()->flash('success', 'OnePass key deleted and the integration was deactivated.');
     }
 
     public function save(): void
@@ -226,6 +277,7 @@ class ApiIntegrationsComponent extends Component
         if (! $integration) {
             $this->credentials = [];
             $this->isActive = false;
+            $this->showKey = false;
             $this->webhookUrl = url('/api/webhooks/'.$provider);
             $this->webhookSecret = null;
 
@@ -234,6 +286,7 @@ class ApiIntegrationsComponent extends Component
 
         $this->credentials = $integration->credentials;
         $this->isActive = (bool) $integration->is_active;
+        $this->showKey = false;
         $this->webhookUrl = $integration->webhook_url ?: url('/api/webhooks/'.$provider);
         $this->webhookSecret = $integration->webhook_secret;
     }

@@ -47,6 +47,33 @@
                 @include('livewire.platform.integrations.forms.email')
             @elseif ($selectedProvider === 'flutterwave')
                 @include('livewire.platform.integrations.forms.flutterwave')
+            @elseif ($selectedProvider === 'onepass')
+                <div class="gh-grid-2">
+                    <div class="gh-field">
+                        <label for="integration-base_url" class="gh-label">OnePass base URL</label>
+                        <input id="integration-base_url" type="url" wire:model="credentials.base_url" class="gh-input" style="width:100%;" autocomplete="off" />
+                        @error('credentials.base_url')<span class="gh-hint" role="alert" style="color:var(--gh-error);">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="gh-field">
+                        <label for="integration-api_key" class="gh-label">GarageHQ partner key</label>
+                        <div style="display:flex; gap:6px;">
+                            <input id="integration-api_key" type="{{ $showKey ? 'text' : 'password' }}" wire:model="credentials.api_key" class="gh-input" style="width:100%;" autocomplete="new-password" />
+                            <button type="button" class="gh-btn" wire:click="{{ $showKey ? 'hideKey' : 'revealKey' }}">{{ $showKey ? 'Hide key' : 'Reveal key' }}</button>
+                        </div>
+                        @error('credentials.api_key')<span class="gh-hint" role="alert" style="color:var(--gh-error);">{{ $message }}</span>@enderror
+                        @if($selectedIntegration)
+                            <div style="display:flex; gap:6px; margin-top:6px;">
+                                <button type="button" class="gh-btn" wire:click="rotateKey" wire:confirm="Clear the current key? You will need to paste the replacement issued by OnePass.">Replace key</button>
+                                <button type="button" class="gh-btn" style="color:var(--gh-error);" wire:click="deleteKey" wire:confirm="Delete the OnePass key and deactivate this integration?">Delete key</button>
+                            </div>
+                        @endif
+                    </div>
+                    <div class="gh-field">
+                        <label for="integration-sms_enabled" class="gh-label">Enable phone verification</label>
+                        <input id="integration-sms_enabled" type="text" wire:model="credentials.sms_enabled" class="gh-input" style="width:100%;" autocomplete="off" />
+                        @error('credentials.sms_enabled')<span class="gh-hint" role="alert" style="color:var(--gh-error);">{{ $message }}</span>@enderror
+                    </div>
+                </div>
             @else
                 <div class="gh-grid-2">
                     @foreach($providers[$selectedProvider]['fields'] ?? [] as $field)
