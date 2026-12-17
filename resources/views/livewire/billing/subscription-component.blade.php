@@ -116,7 +116,7 @@
                             <tr>
                                 <th>Invoice</th>
                                 <th>Issued</th>
-                                <th>Due</th>
+                                <th>Due / coverage ends</th>
                                 <th>Amount</th>
                                 <th>Status</th>
                                 <th></th>
@@ -127,7 +127,7 @@
                                 <tr>
                                     <td>{{ $invoice->invoice_number }}</td>
                                     <td>{{ $invoice->issue_date?->format('d M Y') }}</td>
-                                    <td>{{ $invoice->due_date?->format('d M Y') }}</td>
+                                    <td>{{ ($invoice->period_end ?? $invoice->due_date)?->format('d M Y') }}</td>
                                     <td>{{ $invoice->currency }} {{ number_format($invoice->total, 2) }}</td>
                                     <td>
                                         <span class="badge badge-sm {{ match($invoice->status) {

@@ -157,18 +157,53 @@ class SelfServiceSubscriptionService
                 return $existing;
             }
             $price = (float) $plan->base_price;
+            $prorationCredit = 0.0;
+            $proratedPlanAmount = $price;
+            $upgradeFromPlanId = null;
+            $upgradePeriodEnd = null;
+
+            // A paid upgrade takes effect immediately, but only charges for
+            // the remaining portion of the current billing period. The old
+            // plan's unused value is credited against the new plan's value.
+            $lockedSubscription = VendorSubscription::with('plan')->find($subscription->id);
+            if ($lockedSubscription?->status === VendorSubscription::STATUS_ACTIVE
+                && $lockedSubscription->current_period_end?->isFuture()
+                && (int) $lockedSubscription->pricing_plan_id !== (int) $plan->id
+                && $lockedSubscription->plan
+                && $price > (float) $lockedSubscription->plan->base_price) {
+                $remainingDays = max(0.0, now()->floatDiffInDays($lockedSubscription->current_period_end));
+                $oldCycleDays = max(1, $lockedSubscription->plan->getBillingCycleDays());
+                $newCycleDays = max(1, $plan->getBillingCycleDays());
+                $prorationCredit = round((float) $lockedSubscription->plan->base_price * ($remainingDays / $oldCycleDays), 2);
+                $proratedPlanAmount = round($price * ($remainingDays / $newCycleDays), 2);
+                $upgradeFromPlanId = $lockedSubscription->pricing_plan_id;
+                $upgradePeriodEnd = $lockedSubscription->current_period_end->toIso8601String();
+            }
+
             // Setup fees apply only on the first paid activation, not on every renewal.
             $setup = $subscription->last_payment_at ? 0 : (float) $plan->setup_fee;
-            $tax = round($price * (float) PlatformSetting::get(PlatformSetting::PLATFORM_TAX_RATE, 0) / 100, 2);
+            $taxableAmount = max(0, $proratedPlanAmount - $prorationCredit);
+            $tax = round($taxableAmount * (float) PlatformSetting::get(PlatformSetting::PLATFORM_TAX_RATE, 0) / 100, 2);
             $invoice = VendorPlatformInvoice::create([
                 'invoice_number' => 'GHQ-'.now()->format('Ymd').'-'.Str::upper(Str::random(10)),
                 'vendor_id' => $subscription->vendor_id, 'vendor_subscription_id' => $subscription->id,
                 'type' => 'subscription', 'status' => 'pending', 'currency' => strtoupper($plan->currency),
                 'issue_date' => now(), 'due_date' => now(), 'tax_amount' => $tax,
                 'metadata' => ['target_plan_id' => $plan->id, 'billing_cycle_days' => $plan->getBillingCycleDays(),
-                    'plan_name' => $plan->name, 'self_service' => true],
+                    'plan_name' => $plan->name, 'self_service' => true,
+                    'proration_credit' => $prorationCredit, 'prorated_plan_amount' => $proratedPlanAmount,
+                    'upgrade_from_plan_id' => $upgradeFromPlanId, 'upgrade_period_end' => $upgradePeriodEnd],
             ]);
-            $invoice->addItem($plan->name.' subscription - '.$plan->getBillingCycleLabel(), $price, 'subscription');
+            $invoice->addItem(
+                $upgradeFromPlanId
+                    ? $plan->name.' upgrade - remaining billing period'
+                    : $plan->name.' subscription - '.$plan->getBillingCycleLabel(),
+                $proratedPlanAmount,
+                'subscription'
+            );
+            if ($prorationCredit > 0) {
+                $invoice->discount_amount = $prorationCredit;
+            }
             if ($setup > 0) {
                 $invoice->addItem('Setup fee', $setup, 'setup_fee');
             }
@@ -196,13 +231,23 @@ class SelfServiceSubscriptionService
             return;
         }
         $start = now();
+        $upgrade = ! empty($metadata['upgrade_from_plan_id'])
+            && $subscription->status === VendorSubscription::STATUS_ACTIVE
+            && $subscription->current_period_end?->isFuture();
         // Prepayment preserves remaining trial time or paid time on the same plan.
-        if ($subscription->trial_ends_at?->isFuture() && $subscription->status === 'trial') {
+        if ($upgrade) {
+            // The new plan is active immediately and runs through the end of
+            // the period already paid for on the previous plan.
+            $end = $subscription->current_period_end->copy();
+        } elseif ($subscription->trial_ends_at?->isFuture() && $subscription->status === 'trial') {
             $start = $subscription->trial_ends_at->copy();
+            $end = $start->copy()->addDays((int) $metadata['billing_cycle_days']);
         } elseif ($subscription->status === 'active' && $subscription->pricing_plan_id === (int) $metadata['target_plan_id'] && $subscription->current_period_end?->isFuture()) {
             $start = $subscription->current_period_end->copy();
+            $end = $start->copy()->addDays((int) $metadata['billing_cycle_days']);
+        } else {
+            $end = $start->copy()->addDays((int) $metadata['billing_cycle_days']);
         }
-        $end = $start->copy()->addDays((int) $metadata['billing_cycle_days']);
         $subscription->update([
             'self_service' => true,
             'pricing_plan_id' => $metadata['target_plan_id'], 'status' => 'active',
@@ -211,7 +256,7 @@ class SelfServiceSubscriptionService
             'grace_ends_at' => null, 'locked_at' => null, 'auto_renew' => false,
         ]);
         $subscription->vendor->update(['pricing_plan_id' => $metadata['target_plan_id'], 'status' => 'active']);
-        $invoice->update(['period_start' => $start, 'period_end' => $end]);
+        $invoice->update(['period_start' => $start, 'period_end' => $end, 'due_date' => $end]);
         $this->notice($subscription, 'payment-'.$invoice->id, 'Payment confirmed',
             'Your payment for '.$metadata['plan_name'].' is confirmed. Your access is paid through '.$end->format('d M Y H:i T').'. No automatic charge is enabled.');
     }

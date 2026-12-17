@@ -121,7 +121,9 @@
                     <div class="rounded-xl bg-base-200 p-4 text-sm space-y-2">
                         <h3 class="font-semibold">Tools available in GarageHQ</h3>
                         <p>Repair work orders and job cards · Wash operations · Customer and vehicle history · Inventory and parts · Staff and commissions · Expenses and reports</p>
-                        <p class="text-base-content/60">Your team's roles control access to individual tools. Trial access ends after {{ $this->selectedPlan?->trial_days ?: 14 }} days; your data stays safe while you choose a subscription.</p>
+                        @if($this->selectedPlan?->is_trial)
+                            <p class="text-base-content/60">Your team's roles control access to individual tools. Trial access ends after {{ $this->selectedPlan->trial_days }} days; your data stays safe while you choose a subscription.</p>
+                        @endif
                     </div>
                 @else
                     @php($plan = $this->selectedPlan)
