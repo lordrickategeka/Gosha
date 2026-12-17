@@ -46,7 +46,7 @@
                             @foreach($quickAccessModules as $module)
                                 @php($tone = $tileTones[$loop->index % count($tileTones)])
                                 <div class="gh-mega-menu__tile">
-                                    <a href="{{ route($module['visibleItems'][0]['route']) }}" class="gh-mega-menu__tile-head">
+                                    <a href="{{ route($module['visibleItems'][0]['route']) }}" wire:navigate class="gh-mega-menu__tile-head">
                                         <span class="gh-mega-menu__tile-icon {{ $tone ? 'gh-mega-menu__tile-icon--' . $tone : '' }}">
                                             <x-icon :name="$module['icon']" class="gh-icon" style="width:15px; height:15px;" />
                                         </span>
@@ -54,7 +54,7 @@
                                     </a>
                                     <div class="gh-mega-menu__tile-links">
                                         @foreach(array_slice($module['visibleItems'], 0, 4) as $item)
-                                            <a href="{{ route($item['route'], $item['parameters'] ?? []) }}" class="gh-mega-menu__chip {{ request()->routeIs($item['route']) ? 'active' : '' }}">
+                                            <a href="{{ route($item['route'], $item['parameters'] ?? []) }}" wire:navigate class="gh-mega-menu__chip {{ request()->routeIs($item['route']) ? 'active' : '' }}">
                                                 {{ $item['label'] }}
                                             </a>
                                         @endforeach
@@ -106,9 +106,9 @@
                 </label>
                 <ul tabindex="0" class="dropdown-content menu z-[1] mt-2 w-56 gh-card p-2 shadow-xl">
                     <li class="menu-title"><span>{{ auth()->user()->name }}</span></li>
-                    <li><a href="{{ route('profile') }}">Profile</a></li>
+                    <li><a href="{{ route('profile') }}" wire:navigate>Profile</a></li>
                     @can('view_settings')
-                        <li><a href="{{ route('settings') }}">Settings</a></li>
+                        <li><a href="{{ route('settings') }}" wire:navigate>Settings</a></li>
                     @endcan
                     <div class="divider my-0"></div>
                     <li>

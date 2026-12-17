@@ -210,7 +210,14 @@ class ModuleRegistry
      */
     public static function visibleModules(): array
     {
-        return array_values(array_filter(
+        static $cache = [];
+        $cacheKey = (string) (auth()->user()?->getAuthIdentifier() ?? 'guest');
+
+        if (array_key_exists($cacheKey, $cache)) {
+            return $cache[$cacheKey];
+        }
+
+        return $cache[$cacheKey] = array_values(array_filter(
             static::all(),
             fn (array $module) => static::isModuleAuthorized($module) && count(static::visibleItems($module)) > 0
         ));
