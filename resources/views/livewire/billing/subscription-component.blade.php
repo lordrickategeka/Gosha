@@ -69,12 +69,16 @@
                                 <div class="card-body p-4">
                                     <h3 class="font-semibold">{{ $plan->name }}</h3>
                                     @include('livewire.auth.partials.plan-costs', ['plan' => $plan])
-                                    @if($subscription->pricing_plan_id === $plan->id && !$restricted)
-                                        <span class="badge badge-primary badge-sm w-fit">Current plan</span>
+                                    @if($subscription->pricing_plan_id === $plan->id && in_array($subscription->status, ['active', 'trial'], true) && !$restricted)
+                                        <span class="badge badge-success badge-sm w-fit">Active plan</span>
+                                    @elseif($subscription->pricing_plan_id === $plan->id && $restricted)
+                                        <span class="badge badge-warning badge-sm w-fit">Payment required</span>
+                                    @else
+                                        <span class="badge badge-ghost badge-sm w-fit">Available plan</span>
                                     @endif
                                     @if($isBillingOwner && !$awaitingApproval)
                                         <button wire:click="changePlan({{ $plan->id }})" wire:loading.attr="disabled" class="btn btn-sm btn-outline btn-primary mt-1">
-                                            {{ $subscription->pricing_plan_id === $plan->id ? 'Renew this plan' : 'Choose this plan' }}
+                                            {{ $subscription->pricing_plan_id === $plan->id && $restricted ? 'Pay now' : ($subscription->pricing_plan_id === $plan->id ? 'Renew this plan' : 'Choose this plan') }}
                                         </button>
                                     @endif
                                 </div>

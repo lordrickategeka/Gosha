@@ -31,7 +31,22 @@ class SelfServiceSubscriptionService
 
     public function current(?Vendor $vendor): ?VendorSubscription
     {
-        return $vendor?->subscriptions()->latest('id')->first();
+        if (! $vendor) {
+            return null;
+        }
+
+        $subscriptions = $vendor->subscriptions()->with('plan')->latest('id')->get();
+
+        // A newer pending/paused quote must not hide the plan that currently
+        // gives the business access (for example, an active trial).
+        return $subscriptions->first(fn (VendorSubscription $subscription) =>
+            in_array($subscription->status, ['active', 'trial'], true)
+            && ! $this->restricted($subscription)
+        )
+            ?? $subscriptions->first(fn (VendorSubscription $subscription) =>
+                $subscription->status === 'past_due' && ! $this->restricted($subscription)
+            )
+            ?? $subscriptions->first();
     }
 
     public function available(PricingPlan $plan): bool
@@ -46,6 +61,19 @@ class SelfServiceSubscriptionService
         }
         if ($plan->is_trial && $vendor->subscriptions()->exists()) {
             throw ValidationException::withMessages(['selectedPlanId' => 'The free trial is available only once per business.']);
+        }
+        $existing = $vendor->subscriptions()->where('self_service', true)->latest('id')->first();
+        if ($existing) {
+            if ($plan->is_trial) {
+                throw ValidationException::withMessages(['selectedPlanId' => 'The free trial is available only once per business.']);
+            }
+
+            // Reuse the existing subscription when signup or a repeated
+            // selection is submitted. This prevents duplicate subscriptions
+            // and lets purchaseInvoice deduplicate the pending quote too.
+            $this->purchaseInvoice($existing, $plan);
+
+            return $existing;
         }
         $awaitingApproval = $vendor->vendor_type === 'supplier' && ! $vendor->is_verified_supplier;
         $trialing = $plan->is_trial && ! $awaitingApproval;
@@ -108,11 +136,22 @@ class SelfServiceSubscriptionService
                 app(\App\Domains\Marketplace\Services\SupplierPlanAccess::class)->assertPlanFits($vendor, $plan);
             }
             VendorSubscription::whereKey($subscription->id)->lockForUpdate()->firstOrFail();
-            // One unpaid quote at a time. Selecting again reuses it instead of duplicating charges.
-            $existing = $subscription->invoices()->unpaid()->whereNotNull('metadata->target_plan_id')->first();
+            // One unpaid quote at a time for the whole business. This also
+            // repairs duplicates created on older subscription rows by moving
+            // the reusable quote onto the current subscription.
+            $existing = VendorPlatformInvoice::where('vendor_id', $subscription->vendor_id)
+                ->where('type', VendorPlatformInvoice::TYPE_SUBSCRIPTION)
+                ->unpaid()
+                ->lockForUpdate()
+                ->get()
+                ->first(fn (VendorPlatformInvoice $invoice) => isset($invoice->metadata['target_plan_id']));
             if ($existing) {
                 if ((int) $existing->metadata['target_plan_id'] !== $plan->id) {
                     throw ValidationException::withMessages(['plan' => 'An invoice is already awaiting payment. Complete it before choosing another plan.']);
+                }
+
+                if ($existing->vendor_subscription_id !== $subscription->id) {
+                    $existing->update(['vendor_subscription_id' => $subscription->id]);
                 }
 
                 return $existing;

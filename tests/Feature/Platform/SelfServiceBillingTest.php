@@ -82,6 +82,36 @@ class SelfServiceBillingTest extends TestCase
         $this->assertSame(0, $this->subscription->invoices()->count());
     }
 
+    public function test_active_subscription_wins_over_newer_paused_quote_and_quote_is_reused(): void
+    {
+        $plan = $this->paidPlan(['name' => 'Starter']);
+        $duplicate = VendorSubscription::create([
+            'vendor_id' => $this->vendor->id,
+            'pricing_plan_id' => $plan->id,
+            'self_service' => true,
+            'status' => 'paused',
+            'auto_renew' => false,
+        ]);
+        $service = app(SelfServiceSubscriptionService::class);
+        $invoice = $service->purchaseInvoice($this->subscription, $plan);
+
+        $this->assertSame($this->subscription->id, $service->current($this->vendor)->id);
+        $this->assertSame($invoice->id, $service->purchaseInvoice($duplicate, $plan)->id);
+        $this->assertSame(1, VendorPlatformInvoice::where('vendor_id', $this->vendor->id)->count());
+        $this->assertSame($duplicate->id, $invoice->fresh()->vendor_subscription_id);
+    }
+
+    public function test_repeated_start_does_not_create_a_second_self_service_subscription(): void
+    {
+        $plan = $this->paidPlan(['name' => 'Starter']);
+        $service = app(SelfServiceSubscriptionService::class);
+
+        $service->start($this->vendor, $plan);
+
+        $this->assertSame(1, $this->vendor->subscriptions()->where('self_service', true)->count());
+        $this->assertSame(1, VendorPlatformInvoice::where('vendor_id', $this->vendor->id)->count());
+    }
+
     public function test_expiry_and_reminder_notices_are_deduplicated(): void
     {
         $service = app(SelfServiceSubscriptionService::class);
