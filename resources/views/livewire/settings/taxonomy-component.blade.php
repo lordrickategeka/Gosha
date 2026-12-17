@@ -274,6 +274,31 @@
             @endif
 
             <div class="gh-card gh-card--flush">
+                <div class="gh-table-scroll"><table class="gh-table"><thead><tr><th>Service group</th><th>Activity</th><th>Default price</th><th>Duration</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead><tbody>
+                    @forelse($serviceCategories as $group)
+                        @forelse($group->activities as $activity)
+                            <tr>
+                                <td><strong>{{ $group->name }}</strong>@if($loop->first && $group->description)<div class="gh-muted" style="font-size:11px;">{{ $group->description }}</div>@endif</td>
+                                <td><strong>{{ $activity->name }}</strong>@if($activity->description)<div class="gh-muted" style="font-size:11px;">{{ $activity->description }}</div>@endif</td>
+                                <td>{{ $activity->price === null ? 'Set later' : 'UGX '.number_format($activity->price, 0) }}</td>
+                                <td>{{ $activity->estimated_duration ? $activity->estimated_duration.' min' : 'Set later' }}</td>
+                                <td><span class="gh-badge {{ $activity->is_active ? 'gh-badge--success' : 'gh-badge--warning' }}">{{ $activity->is_active ? 'Active' : 'Inactive' }}</span></td>
+                                <td style="text-align:right; white-space:nowrap;">@if($loop->first)<button type="button" wire:click="editServiceGroup({{ $group->id }})" class="gh-btn gh-btn--sm">Edit group</button>@endif <button type="button" wire:click="editServiceActivity({{ $activity->id }})" class="gh-btn gh-btn--sm">Edit</button><button type="button" wire:click="deleteServiceActivity({{ $activity->id }})" class="gh-btn gh-btn--sm" style="color:var(--gh-error);">Delete</button></td>
+                            </tr>
+                        @empty
+                            <tr><td><strong>{{ $group->name }}</strong>@if($group->description)<div class="gh-muted" style="font-size:11px;">{{ $group->description }}</div>@endif</td><td class="gh-muted">No activities yet</td><td>—</td><td>—</td><td><span class="gh-badge {{ $group->is_active ? 'gh-badge--success' : 'gh-badge--warning' }}">{{ $group->is_active ? 'Active' : 'Inactive' }}</span></td><td style="text-align:right; white-space:nowrap;"><button type="button" wire:click="editServiceGroup({{ $group->id }})" class="gh-btn gh-btn--sm">Edit group</button><button type="button" wire:click="deleteServiceGroup({{ $group->id }})" class="gh-btn gh-btn--sm" style="color:var(--gh-error);">Delete</button></td></tr>
+                        @endforelse
+                    @empty
+                        <tr><td colspan="6" style="text-align:center; padding:40px; color:var(--gh-ink-faint);">No service groups found.</td></tr>
+                    @endforelse
+                    @foreach($serviceTypes->whereNull('service_category_id') as $activity)
+                        <tr><td><span class="gh-muted">Unassigned</span></td><td><strong>{{ $activity->name }}</strong>@if($activity->description)<div class="gh-muted" style="font-size:11px;">{{ $activity->description }}</div>@endif</td><td>{{ $activity->price === null ? 'Set later' : 'UGX '.number_format($activity->price, 0) }}</td><td>{{ $activity->estimated_duration ? $activity->estimated_duration.' min' : 'Set later' }}</td><td><span class="gh-badge {{ $activity->is_active ? 'gh-badge--success' : 'gh-badge--warning' }}">{{ $activity->is_active ? 'Active' : 'Inactive' }}</span></td><td style="text-align:right; white-space:nowrap;"><button type="button" wire:click="editServiceActivity({{ $activity->id }})" class="gh-btn gh-btn--sm">Edit</button><button type="button" wire:click="deleteServiceActivity({{ $activity->id }})" class="gh-btn gh-btn--sm" style="color:var(--gh-error);">Delete</button></td></tr>
+                    @endforeach
+                </tbody></table></div>
+            </div>
+
+            @if(false)
+            <div class="gh-card gh-card--flush">
                 <div class="gh-table-scroll"><table class="gh-table"><thead><tr><th>Service group</th><th>Activities</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead><tbody>
                     @forelse($serviceCategories as $group)
                         <tr>
@@ -295,6 +320,7 @@
                     <tr><td colspan="6" style="text-align:center; padding:40px; color:var(--gh-ink-faint);">No service activities found.</td></tr>
                 @endforelse
             </tbody></table></div></div>
+            @endif
         </div>
     @endif
 
