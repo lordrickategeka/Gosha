@@ -3,15 +3,15 @@
         <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:14px;">
             <div>
                 <div class="gh-eyebrow">System taxonomy</div>
-                <div class="gh-card__title" style="margin-top:4px;">Master data: categories and types</div>
-                <p class="gh-muted" style="font-size:12px; margin-top:4px;">Inventory categories group your stock (for example, Filters); inventory types divide a group further (Oil filters and Air filters). Service categories describe broad work groups; service types describe individual priced services. Service reference lists are currently shared.</p>
+                <div class="gh-card__title" style="margin-top:4px;">{{ $serviceOnly ? 'Service groups and activities' : 'Inventory categories and types' }}</div>
+                <p class="gh-muted" style="font-size:12px; margin-top:4px;">{{ $serviceOnly ? 'Create service groups such as Electrical works, then add the activities your team performs under each group.' : 'Inventory categories group your stock (for example, Filters); inventory types divide a group further (Oil filters and Air filters).' }}</p>
             </div>
             @if (session()->has('message'))
                 <div class="gh-badge gh-badge--success" style="font-size:12px; padding:8px 12px;">{{ session('message') }}</div>
             @endif
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+        @unless($serviceOnly)<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
             <button type="button" wire:click="setSection('inventory_categories')" class="gh-chip gh-chip--round {{ $section === 'inventory_categories' ? 'is-active' : '' }}">
                 Inventory Categories <span class="gh-badge {{ $section === 'inventory_categories' ? 'gh-badge--primary' : '' }}" style="margin-left:4px;">{{ $inventoryCategories->total() }}</span>
             </button>
@@ -21,7 +21,7 @@
             <button type="button" wire:click="setSection('service_setup')" class="gh-chip gh-chip--round {{ $section === 'service_setup' ? 'is-active' : '' }}">
                 Service setup <span class="gh-badge {{ $section === 'service_setup' ? 'gh-badge--primary' : '' }}" style="margin-left:4px;">{{ $serviceCategories->count() }} groups · {{ $serviceTypes->count() }} activities</span>
             </button>
-        </div>
+        </div>@endunless
     </div>
 
     @if($section === 'inventory_categories')
@@ -237,13 +237,13 @@
                         </div>
                         <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" wire:model="serviceCategoryIsActive"><span style="font-weight:600; font-size:12.5px;">Active</span></label>
                         <div style="display:flex; justify-content:flex-end; gap:8px;">
-                            @if($serviceCategoryId)<button type="button" wire:click="openServiceCategoryCreate" class="gh-btn">Cancel</button>@endif
+                            @if($serviceCategoryId)<button type="button" wire:click="closeServiceGroupModal" class="gh-btn">Cancel</button>@endif
                             <button type="submit" class="gh-btn gh-btn--primary">{{ $serviceCategoryId ? 'Update' : 'Create' }} group</button>
                         </div>
                     </form>
                 </div>
                 </div>
-                <div class="modal-backdrop" wire:click="openServiceCategoryCreate"></div>
+                <div class="modal-backdrop" wire:click="closeServiceGroupModal"></div>
             </div>
             @endif
 
@@ -265,11 +265,11 @@
                         </div>
                         <div class="gh-field"><span class="gh-label">Description</span><textarea wire:model.defer="serviceActivityDescription" rows="2" class="gh-input" style="width:100%;"></textarea></div>
                         <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" wire:model="serviceActivityIsActive"><span style="font-weight:600; font-size:12.5px;">Active</span></label>
-                        <div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" wire:click="openServiceActivityCreate" class="gh-btn">Clear</button><button type="submit" class="gh-btn gh-btn--primary">{{ $serviceActivityId ? 'Update' : 'Add' }} activity</button></div>
+                        <div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" wire:click="closeServiceActivityModal" class="gh-btn">Cancel</button><button type="submit" class="gh-btn gh-btn--primary">{{ $serviceActivityId ? 'Update' : 'Add' }} activity</button></div>
                     </form>
                 </div>
                 </div>
-                <div class="modal-backdrop" wire:click="openServiceActivityCreate"></div>
+                <div class="modal-backdrop" wire:click="closeServiceActivityModal"></div>
             </div>
             @endif
 

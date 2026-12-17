@@ -210,6 +210,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/master-data', \App\Domains\Organization\Livewire\Settings\MasterDataComponent::class)->name('master-data.index');
     Route::get('/master-data/inventory-groups', \App\Domains\Organization\Livewire\Settings\TaxonomyComponent::class)->name('master-data.taxonomy')->middleware('can:view_settings');
+    Route::get('/master-data/services', \App\Domains\Organization\Livewire\Settings\TaxonomyComponent::class)->name('master-data.services')->middleware('can:view_settings');
 
     // // Templates (Service Templates & Wash Packages)
     Route::prefix('templates')->name('templates.')->middleware('can:view_service_templates')->group(function () {
@@ -217,11 +218,11 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Legacy service taxonomy links now open the unified service setup screen.
-    Route::get('/service-types', fn () => redirect()->route('master-data.taxonomy', ['section' => 'service_setup']))
+    Route::get('/service-types', fn () => redirect()->route('master-data.services'))
         ->name('service-types.index')
         ->middleware('can:view_service_templates');
 
-    Route::get('/service-categories', fn () => redirect()->route('master-data.taxonomy', ['section' => 'service_setup']))
+    Route::get('/service-categories', fn () => redirect()->route('master-data.services'))
         ->name('service-categories.index')
         ->middleware('can:view_service_templates');
 

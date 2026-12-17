@@ -21,9 +21,16 @@ class TaxonomyComponent extends Component
     #[\Livewire\Attributes\Locked]
     public bool $standalone = false;
 
+    #[\Livewire\Attributes\Locked]
+    public bool $serviceOnly = false;
+
     public function mount(): void
     {
-        $this->standalone = request()->routeIs('master-data.taxonomy');
+        $this->standalone = request()->routeIs('master-data.taxonomy', 'master-data.services');
+        $this->serviceOnly = request()->routeIs('master-data.services');
+        if ($this->serviceOnly) {
+            $this->section = 'service_setup';
+        }
         if (in_array($this->section, ['service_types', 'service_categories'], true)) {
             $this->section = 'service_setup';
         }
@@ -88,7 +95,7 @@ class TaxonomyComponent extends Component
 
     public function setSection(string $section): void
     {
-        $allowed = ['inventory_categories', 'inventory_types', 'service_setup'];
+        $allowed = $this->serviceOnly ? ['service_setup'] : ['inventory_categories', 'inventory_types', 'service_setup'];
 
         if (! in_array($section, $allowed, true)) {
             return;
@@ -189,6 +196,11 @@ class TaxonomyComponent extends Component
     {
         $this->resetServiceActivityForm();
         $this->showServiceActivityModal = true;
+    }
+
+    public function closeServiceActivityModal(): void
+    {
+        $this->resetServiceActivityForm();
     }
 
     public function editServiceActivity(int $id): void
@@ -515,6 +527,11 @@ class TaxonomyComponent extends Component
     {
         $this->resetServiceCategoryForm();
         $this->showServiceGroupModal = true;
+    }
+
+    public function closeServiceGroupModal(): void
+    {
+        $this->resetServiceCategoryForm();
     }
 
     public function editServiceCategory(int $id): void

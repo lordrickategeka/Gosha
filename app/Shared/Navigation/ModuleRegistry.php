@@ -128,7 +128,7 @@ class ModuleRegistry
                 'items' => [
                     ['label' => 'Master data overview', 'route' => 'master-data.index', 'icon' => 'settings', 'permission' => null],
                     ['label' => 'Branches', 'route' => 'branches.index', 'icon' => 'branches', 'permission' => 'view_branches'],
-                    ['label' => 'Service setup', 'route' => 'master-data.taxonomy', 'parameters' => ['section' => 'service_setup'], 'icon' => 'serviceTypes', 'permission' => 'view_settings'],
+                    ['label' => 'Service setup', 'route' => 'master-data.services', 'icon' => 'serviceTypes', 'permission' => 'view_settings'],
                     ['label' => 'Service templates', 'route' => 'templates.index', 'parameters' => ['tab' => 'service'], 'icon' => 'templates', 'permission' => 'view_service_templates'],
                     ['label' => 'Wash packages', 'route' => 'packages.index', 'icon' => 'washBay', 'permission' => 'view_service_templates'],
                     ['label' => 'Quality checklist', 'route' => 'templates.index', 'parameters' => ['tab' => 'quality'], 'icon' => 'templates', 'permission' => 'view_service_templates'],

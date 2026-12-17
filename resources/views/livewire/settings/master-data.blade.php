@@ -9,7 +9,7 @@
                     <h2 class="gh-card__title" style="margin-top:4px;">Service groups and activities</h2>
                     <p class="gh-muted" style="margin-top:6px;">Create groups such as Electrical works or Brake change, then add the activities your team performs under each group. Prices can be added later in service templates.</p>
                 </div>
-                <a href="{{ route('master-data.taxonomy', ['section' => 'service_setup']) }}" class="gh-btn gh-btn--primary">Open service setup</a>
+                <a href="{{ route('master-data.services') }}" class="gh-btn gh-btn--primary">Open service setup</a>
             </div>
         </section>
     @endcan
