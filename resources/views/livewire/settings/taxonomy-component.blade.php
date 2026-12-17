@@ -287,12 +287,18 @@
                             <div class="gh-card__title" id="catalogue-preview-title">Preview service group</div>
                             <p class="gh-muted" style="font-size:12px; margin-top:4px;">Review the activities below. They will be copied into your garage as editable services only after you confirm.</p>
                             <div style="margin-top:14px;"><strong>{{ $previewGroup->name }}</strong>@if($previewGroup->description)<div class="gh-muted" style="font-size:12px; margin-top:4px;">{{ $previewGroup->description }}</div>@endif</div>
-                            <div class="gh-card gh-card--flush" style="margin-top:14px; max-height:280px; overflow:auto;"><table class="gh-table"><thead><tr><th>Activity</th><th>Description</th><th>Duration</th><th>Price</th></tr></thead><tbody>
+                            <p class="gh-muted" style="font-size:12px; margin-top:12px;">Untick any activities you do not want to add.</p>
+                            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                                @foreach($previewGroup->activities as $previewActivity)
+                                    <label class="gh-chip" style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" wire:model="selectedCatalogueActivityIds" value="{{ $previewActivity->id }}"> {{ $previewActivity->name }}</label>
+                                @endforeach
+                            </div>
+                            <div class="gh-card gh-card--flush" style="margin-top:10px; max-height:280px; overflow:auto;"><table class="gh-table"><thead><tr><th>Activity</th><th>Description</th><th>Duration</th><th>Price</th></tr></thead><tbody>
                                 @foreach($previewGroup->activities as $previewActivity)
                                     <tr><td><strong>{{ $previewActivity->name }}</strong></td><td class="gh-muted" style="font-size:11px;">{{ $previewActivity->description ?: '—' }}</td><td>{{ $previewActivity->estimated_duration ? $previewActivity->estimated_duration.' min' : 'Set later' }}</td><td>{{ $previewActivity->default_price === null ? 'Set later' : 'UGX '.number_format($previewActivity->default_price, 0) }}</td></tr>
                                 @endforeach
                             </tbody></table></div>
-                            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;"><button type="button" wire:click="closeCataloguePreview" class="gh-btn">Cancel</button><button type="button" wire:click="addCatalogueGroup" wire:loading.attr="disabled" class="gh-btn gh-btn--primary">Add this group to my services</button></div>
+                            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;"><button type="button" wire:click="closeCataloguePreview" class="gh-btn">Cancel</button><button type="button" wire:click="addCatalogueGroup" wire:loading.attr="disabled" class="gh-btn gh-btn--primary" @disabled(count($selectedCatalogueActivityIds) === 0)>Add selected activities</button></div>
                         </div>
                         <div class="modal-backdrop" wire:click="closeCataloguePreview"></div>
                     </div>

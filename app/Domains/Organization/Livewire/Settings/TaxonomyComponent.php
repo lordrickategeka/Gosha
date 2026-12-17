@@ -100,6 +100,8 @@ class TaxonomyComponent extends Component
 
     public ?int $catalogueGroupId = null;
 
+    public array $selectedCatalogueActivityIds = [];
+
     public bool $showCataloguePreview = false;
 
     public function setSection(string $section): void
@@ -268,6 +270,15 @@ class TaxonomyComponent extends Component
         $group = ServiceCatalogueGroup::with(['activities' => fn ($query) => $query->where('is_active', true)])
             ->where('is_active', true)
             ->findOrFail($this->catalogueGroupId);
+        $selectedActivityIds = collect($this->selectedCatalogueActivityIds)
+            ->map(fn ($id) => (int) $id)
+            ->intersect($group->activities->pluck('id'));
+
+        if ($selectedActivityIds->isEmpty()) {
+            session()->flash('message', 'Select at least one activity before adding this group.');
+            return;
+        }
+
         $vendorId = auth()->user()->vendor_id;
 
         $vendorGroup = ServiceCategory::firstOrCreate(
@@ -275,7 +286,7 @@ class TaxonomyComponent extends Component
             ['description' => $group->description, 'is_active' => true]
         );
 
-        foreach ($group->activities as $activity) {
+        foreach ($group->activities->whereIn('id', $selectedActivityIds) as $activity) {
             ServiceType::firstOrCreate(
                 ['vendor_id' => $vendorId, 'service_category_id' => $vendorGroup->id, 'name' => $activity->name],
                 [
@@ -289,6 +300,7 @@ class TaxonomyComponent extends Component
         }
 
         $this->catalogueGroupId = null;
+        $this->selectedCatalogueActivityIds = [];
         $this->showCataloguePreview = false;
         session()->flash('message', "{$group->name} has been added to your service setup.");
     }
@@ -300,12 +312,18 @@ class TaxonomyComponent extends Component
             return;
         }
 
+        $group = ServiceCatalogueGroup::with(['activities' => fn ($query) => $query->where('is_active', true)])
+            ->where('is_active', true)
+            ->findOrFail($this->catalogueGroupId);
+
+        $this->selectedCatalogueActivityIds = $group->activities->pluck('id')->map(fn ($id) => (string) $id)->all();
         $this->showCataloguePreview = true;
     }
 
     public function closeCataloguePreview(): void
     {
         $this->showCataloguePreview = false;
+        $this->selectedCatalogueActivityIds = [];
     }
 
     public function updatedInventoryCategoryName(): void
