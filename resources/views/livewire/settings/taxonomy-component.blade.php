@@ -21,9 +21,19 @@
         </div>@endunless
 
         @if($serviceOnly)
-            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-top:16px;">
                 <button type="button" wire:click="openServiceCategoryCreate" class="gh-btn gh-btn--primary">+ New service group</button>
                 <button type="button" wire:click="openServiceActivityCreate" class="gh-btn">+ New activity</button>
+                <div class="gh-field" style="min-width:260px; flex:1; max-width:420px;">
+                    <span class="gh-label">Catalogue group</span>
+                    <select wire:model.live="catalogueGroupId" class="gh-select" style="width:100%;">
+                        <option value="">Select a common group...</option>
+                        @foreach($catalogueGroups as $catalogueGroup)
+                            <option value="{{ $catalogueGroup->id }}">{{ $catalogueGroup->name }} ({{ $catalogueGroup->activities_count }} activities)</option>
+                        @endforeach
+                    </select>
+                </div>
+                <button type="button" wire:click="previewCatalogueGroup" wire:loading.attr="disabled" class="gh-btn" @disabled(!$catalogueGroupId)>Preview group</button>
             </div>
         @endif
     @if(!$serviceOnly)
@@ -268,18 +278,6 @@
             <div style="margin-top:18px; padding-top:18px; border-top:1px solid var(--gh-border);">
                 <div class="gh-card__title">Common service catalogue</div>
                 <p class="gh-muted" style="font-size:12px; margin-top:4px;">Choose a group from the admin catalogue to copy its activities into your garage. The copied services belong to your garage and can be edited later.</p>
-                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-top:12px;">
-                    <div class="gh-field" style="min-width:260px; flex:1;">
-                        <span class="gh-label">Catalogue group</span>
-                        <select wire:model.live="catalogueGroupId" class="gh-select" style="width:100%;">
-                            <option value="">Select a common group...</option>
-                            @foreach($catalogueGroups as $catalogueGroup)
-                                <option value="{{ $catalogueGroup->id }}">{{ $catalogueGroup->name }} ({{ $catalogueGroup->activities_count }} activities)</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <button type="button" wire:click="previewCatalogueGroup" wire:loading.attr="disabled" class="gh-btn gh-btn--primary" @disabled(!$catalogueGroupId)>Preview group</button>
-                </div>
 
             @if($showCataloguePreview && $catalogueGroupId)
                 @php($previewGroup = $catalogueGroups->firstWhere('id', (int) $catalogueGroupId))
