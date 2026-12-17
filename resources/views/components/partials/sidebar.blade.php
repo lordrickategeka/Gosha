@@ -28,6 +28,12 @@
             <span class="gh-nav-item__label"><x-icon name="modules" class="gh-icon" /> All modules</span>
         </a>
 
+        @if(auth()->user()?->vendor)
+            <a href="{{ route('billing.subscription') }}" class="gh-nav-item {{ request()->routeIs('billing.*') ? 'is-active' : '' }}">
+                <span class="gh-nav-item__label"><x-icon name="billing" class="gh-icon" /> Billing</span>
+            </a>
+        @endif
+
         @if ($currentModule)
             <div class="gh-module-chip">
                 <div class="gh-module-chip__icon"><x-icon :name="$currentModule['icon']" class="gh-icon" /></div>
