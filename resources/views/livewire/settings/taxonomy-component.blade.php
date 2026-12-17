@@ -278,7 +278,6 @@
                     </div>
                     <button type="button" wire:click="previewCatalogueGroup" wire:loading.attr="disabled" class="gh-btn gh-btn--primary" @disabled(!$catalogueGroupId)>Preview group</button>
                 </div>
-            </div>
 
             @if($showCataloguePreview && $catalogueGroupId)
                 @php($previewGroup = $catalogueGroups->firstWhere('id', (int) $catalogueGroupId))
@@ -300,8 +299,8 @@
                 @endif
             @endif
 
-            <div class="gh-card gh-card--flush">
-                <div class="gh-table-scroll"><table class="gh-table"><thead><tr><th>Service group</th><th>Activity</th><th>Default price</th><th>Duration</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead><tbody>
+            <div class="gh-table-scroll" style="margin-top:18px;">
+                <table class="gh-table"><thead><tr><th>Service group</th><th>Activity</th><th>Default price</th><th>Duration</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead><tbody>
                     @forelse($serviceCategories as $group)
                         @forelse($group->activities as $activity)
                             <tr>
@@ -323,7 +322,8 @@
                     @foreach($serviceTypes->whereNull('service_category_id') as $activity)
                         <tr><td><span class="gh-muted">Unassigned</span></td><td><strong>{{ $activity->name }}</strong>@if($activity->description)<div class="gh-muted" style="font-size:11px;">{{ $activity->description }}</div>@endif</td><td>{{ $activity->price === null ? 'Set later' : 'UGX '.number_format($activity->price, 0) }}</td><td>{{ $activity->estimated_duration ? $activity->estimated_duration.' min' : 'Set later' }}</td><td><span class="gh-badge {{ $activity->is_active ? 'gh-badge--success' : 'gh-badge--warning' }}">{{ $activity->is_active ? 'Active' : 'Inactive' }}</span></td><td style="text-align:right; white-space:nowrap;"><button type="button" wire:click="editServiceActivity({{ $activity->id }})" class="gh-btn gh-btn--sm">Edit</button><button type="button" wire:click="deleteServiceActivity({{ $activity->id }})" class="gh-btn gh-btn--sm" style="color:var(--gh-error);">Delete</button></td></tr>
                     @endforeach
-                </tbody></table></div>
+                </tbody></table>
+            </div>
             </div>
 
             @if(false)
