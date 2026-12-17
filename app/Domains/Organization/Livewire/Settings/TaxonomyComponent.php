@@ -100,6 +100,8 @@ class TaxonomyComponent extends Component
 
     public ?int $catalogueGroupId = null;
 
+    public bool $showCataloguePreview = false;
+
     public function setSection(string $section): void
     {
         $allowed = $this->serviceOnly ? ['service_setup'] : ['inventory_categories', 'inventory_types'];
@@ -287,7 +289,23 @@ class TaxonomyComponent extends Component
         }
 
         $this->catalogueGroupId = null;
+        $this->showCataloguePreview = false;
         session()->flash('message', "{$group->name} has been added to your service setup.");
+    }
+
+    public function previewCatalogueGroup(): void
+    {
+        if (! $this->catalogueGroupId) {
+            session()->flash('message', 'Select a catalogue group first.');
+            return;
+        }
+
+        $this->showCataloguePreview = true;
+    }
+
+    public function closeCataloguePreview(): void
+    {
+        $this->showCataloguePreview = false;
     }
 
     public function updatedInventoryCategoryName(): void
