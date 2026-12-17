@@ -886,6 +886,18 @@
         @apply text-primary;
     }
 
+    /* Keep signup verification labels readable in the outlined state. */
+    .signup-verification-button {
+        color: var(--color-primary) !important;
+        border-color: var(--color-primary) !important;
+    }
+
+    .signup-verification-button:disabled,
+    .signup-verification-button[disabled] {
+        color: var(--color-base-content) !important;
+        border-color: var(--color-base-300) !important;
+    }
+
     .btn-primary.btn-disabled,
     .btn-primary:disabled,
     .btn-primary[disabled] {
