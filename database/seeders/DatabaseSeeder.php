@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
         $this->call(InventoryCategorySeeder::class);
         $this->call(PlatformSettingsSeeder::class);
         $this->call(PricingPlanSeeder::class);
+        $this->call(ServiceCatalogueSeeder::class);
 
     }
 }
