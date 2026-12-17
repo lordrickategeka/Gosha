@@ -26,7 +26,9 @@
                 <button type="button" wire:click="openServiceActivityCreate" class="gh-btn">+ New activity</button>
             </div>
         @endif
+    @if(!$serviceOnly)
     </div>
+    @endif
 
     @if($section === 'inventory_categories')
         <div class="gh-grid-2">
@@ -263,7 +265,7 @@
             </div>
             @endif
 
-            <div class="gh-card gh-card--pad">
+            <div style="margin-top:18px; padding-top:18px; border-top:1px solid var(--gh-border);">
                 <div class="gh-card__title">Common service catalogue</div>
                 <p class="gh-muted" style="font-size:12px; margin-top:4px;">Choose a group from the admin catalogue to copy its activities into your garage. The copied services belong to your garage and can be edited later.</p>
                 <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-top:12px;">
@@ -351,6 +353,10 @@
             </tbody></table></div></div>
             @endif
         </div>
+    @endif
+
+    @if($serviceOnly)
+    </div>
     @endif
 
     @if($section === 'service_types')
