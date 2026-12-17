@@ -82,6 +82,10 @@ class TaxonomyComponent extends Component
 
     public bool $serviceActivityIsActive = true;
 
+    public bool $showServiceGroupModal = false;
+
+    public bool $showServiceActivityModal = false;
+
     public function setSection(string $section): void
     {
         $allowed = ['inventory_categories', 'inventory_types', 'service_setup'];
@@ -184,6 +188,7 @@ class TaxonomyComponent extends Component
     public function openServiceActivityCreate(): void
     {
         $this->resetServiceActivityForm();
+        $this->showServiceActivityModal = true;
     }
 
     public function editServiceActivity(int $id): void
@@ -196,6 +201,7 @@ class TaxonomyComponent extends Component
         $this->serviceActivityPrice = $activity->price;
         $this->serviceActivityEstimatedDuration = $activity->estimated_duration;
         $this->serviceActivityIsActive = (bool) $activity->is_active;
+        $this->showServiceActivityModal = true;
     }
 
     public function deleteServiceActivity(int $id): void
@@ -213,6 +219,7 @@ class TaxonomyComponent extends Component
     {
         $this->reset(['serviceActivityId', 'serviceActivityGroupId', 'serviceActivityName', 'serviceActivityDescription', 'serviceActivityPrice', 'serviceActivityEstimatedDuration']);
         $this->serviceActivityIsActive = true;
+        $this->showServiceActivityModal = false;
         $this->resetValidation();
     }
 
@@ -507,6 +514,7 @@ class TaxonomyComponent extends Component
     public function openServiceCategoryCreate(): void
     {
         $this->resetServiceCategoryForm();
+        $this->showServiceGroupModal = true;
     }
 
     public function editServiceCategory(int $id): void
@@ -517,6 +525,7 @@ class TaxonomyComponent extends Component
         $this->serviceCategoryName = $category->name;
         $this->serviceCategoryDescription = $category->description ?? '';
         $this->serviceCategoryIsActive = (bool) $category->is_active;
+        $this->showServiceGroupModal = true;
     }
 
     public function saveServiceCategory(): void
@@ -551,6 +560,7 @@ class TaxonomyComponent extends Component
     {
         $this->reset(['serviceCategoryId', 'serviceCategoryName', 'serviceCategoryDescription']);
         $this->serviceCategoryIsActive = true;
+        $this->showServiceGroupModal = false;
         $this->resetValidation();
     }
 

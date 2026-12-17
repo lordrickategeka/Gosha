@@ -213,13 +213,18 @@
                         <div class="gh-card__title" style="margin-top:4px;">Service groups and activities</div>
                         <p class="gh-muted" style="font-size:12px; margin-top:4px;">Create broad groups such as Electrical works, then add the activities your team performs under each group. Pricing can be added later in service templates or when creating the job.</p>
                     </div>
-                    <button type="button" wire:click="openServiceCategoryCreate" class="gh-btn gh-btn--primary">+ New service group</button>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <button type="button" wire:click="openServiceCategoryCreate" class="gh-btn gh-btn--primary">+ New service group</button>
+                        <button type="button" wire:click="openServiceActivityCreate" class="gh-btn">+ New activity</button>
+                    </div>
                 </div>
             </div>
 
-            <div class="gh-grid-2">
+            @if($showServiceGroupModal)
+            <div class="modal modal-open" role="dialog" aria-modal="true" aria-labelledby="service-group-modal-title">
+                <div class="modal-box gh-card gh-card--pad" style="max-width:34rem;">
                 <div class="gh-card gh-card--pad">
-                    <div class="gh-card__title">{{ $serviceCategoryId ? 'Edit service group' : 'New service group' }}</div>
+                    <div id="service-group-modal-title" class="gh-card__title">{{ $serviceCategoryId ? 'Edit service group' : 'New service group' }}</div>
                     <form wire:submit.prevent="saveServiceGroup" class="gh-stack" style="margin-top:14px;">
                         <div class="gh-field">
                             <span class="gh-label">Group name *</span>
@@ -237,9 +242,16 @@
                         </div>
                     </form>
                 </div>
+                </div>
+                <div class="modal-backdrop" wire:click="openServiceCategoryCreate"></div>
+            </div>
+            @endif
 
+            @if($showServiceActivityModal)
+            <div class="modal modal-open" role="dialog" aria-modal="true" aria-labelledby="service-activity-modal-title">
+                <div class="modal-box gh-card gh-card--pad" style="max-width:42rem;">
                 <div class="gh-card gh-card--pad">
-                    <div class="gh-card__title">{{ $serviceActivityId ? 'Edit service activity' : 'New service activity' }}</div>
+                    <div id="service-activity-modal-title" class="gh-card__title">{{ $serviceActivityId ? 'Edit service activity' : 'New service activity' }}</div>
                     <form wire:submit.prevent="saveServiceActivity" class="gh-stack" style="margin-top:14px;">
                         <div class="gh-field">
                             <span class="gh-label">Service group *</span>
@@ -256,7 +268,10 @@
                         <div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" wire:click="openServiceActivityCreate" class="gh-btn">Clear</button><button type="submit" class="gh-btn gh-btn--primary">{{ $serviceActivityId ? 'Update' : 'Add' }} activity</button></div>
                     </form>
                 </div>
+                </div>
+                <div class="modal-backdrop" wire:click="openServiceActivityCreate"></div>
             </div>
+            @endif
 
             <div class="gh-card gh-card--flush">
                 <div class="gh-table-scroll"><table class="gh-table"><thead><tr><th>Service group</th><th>Activities</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead><tbody>
