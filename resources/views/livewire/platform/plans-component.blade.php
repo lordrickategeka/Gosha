@@ -12,6 +12,18 @@
         <button wire:click="openCreate" class="gh-btn gh-btn--primary">+ Create plan</button>
     </div>
 
+    <div class="gh-card gh-card--pad" style="margin-bottom:12px;">
+        <div class="gh-eyebrow" style="margin-bottom:10px;">Show plans for</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            @foreach(['all' => 'All audiences', 'garage' => 'Garages', 'supplier' => 'Suppliers'] as $value => $label)
+                <button type="button" wire:click="$set('planAudience', '{{ $value }}')" class="gh-btn {{ $planAudience === $value ? 'gh-btn--primary' : '' }}">
+                    {{ $label }}
+                    <span class="gh-muted" style="font-size:11px; margin-left:3px;">({{ $value === 'all' ? $this->allPlans->count() : $this->allPlans->where('audience', $value)->count() }})</span>
+                </button>
+            @endforeach
+        </div>
+    </div>
+
     <div class="gh-card gh-card--pad" style="overflow-x:auto;">
         <table class="gh-table" style="min-width:980px;">
             <thead><tr><th>Plan</th><th>Audience</th><th>Billing</th><th>Price</th><th>Limits</th><th>Status</th><th>Subscriptions</th><th style="text-align:right;">Actions</th></tr></thead>

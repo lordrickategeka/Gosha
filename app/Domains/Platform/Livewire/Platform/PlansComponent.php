@@ -12,6 +12,8 @@ class PlansComponent extends Component
 
     public $audience = 'garage';
 
+    public $planAudience = 'all';
+
     public $max_active_listings = null;
 
     public $editingPlan = null;
@@ -216,7 +218,17 @@ class PlansComponent extends Component
 
     public function getPlansProperty()
     {
+        $plans = $this->getAllPlansProperty();
+
+        return $this->planAudience === 'all'
+            ? $plans
+            : $plans->where('audience', $this->planAudience)->values();
+    }
+
+    public function getAllPlansProperty()
+    {
         return PricingPlan::withCount('subscriptions')
+            ->orderByRaw("CASE WHEN audience = 'garage' THEN 1 WHEN audience = 'supplier' THEN 2 ELSE 3 END")
             ->orderBy('sort_order')
             ->orderBy('base_price')
             ->get();
