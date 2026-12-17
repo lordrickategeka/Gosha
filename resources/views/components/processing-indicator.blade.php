@@ -21,9 +21,26 @@
         animation: garagehq-loading 1.1s ease-in-out infinite;
     }
 
+    [data-app-loading-indicator]::after {
+        content: '';
+        position: fixed;
+        top: 18px;
+        right: 20px;
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(200, 117, 77, .25);
+        border-top-color: #c8754d;
+        border-radius: 50%;
+        animation: garagehq-spinner .75s linear infinite;
+    }
+
     @keyframes garagehq-loading {
         0% { transform: translateX(-120%); }
         100% { transform: translateX(340%); }
+    }
+
+    @keyframes garagehq-spinner {
+        to { transform: rotate(360deg); }
     }
 </style>
 
