@@ -94,6 +94,16 @@
                 fail(hide);
             });
         });
-        window.addEventListener('pageshow', () => { pending = 0; hide(); });
+        const reset = () => {
+            pending = 0;
+            clearTimeout(hideTimer);
+            const indicator = document.querySelector('[data-app-loading-indicator]');
+            if (indicator) indicator.classList.remove('is-visible');
+        };
+
+        window.addEventListener('pageshow', reset);
+        window.addEventListener('beforeunload', reset);
+        window.addEventListener('error', reset);
+        window.addEventListener('unhandledrejection', reset);
     })();
 </script>
