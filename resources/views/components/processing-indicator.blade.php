@@ -77,10 +77,16 @@
         document.addEventListener('click', (event) => {
             const target = event.target.closest('button, a, [role="button"], [data-href]');
             if (!target || target.disabled || target.matches('[aria-haspopup], [data-no-loading]')) return;
-            if (target.closest('[wire\\:click], [wire\\:submit]') ||
-                target.matches('a[href]:not([href^="#"])') || target.matches('[data-href]')) show();
+            // Livewire requests are tracked by the request hook below. Counting
+            // the click as well leaves the indicator visible after the request
+            // completes because only one of the two counters is decremented.
+            if (target.closest('[wire\\:click], [wire\\:click\\.prevent], [wire\\:submit], [wire\\:submit\\.prevent]')) return;
+            if (target.matches('a[href]:not([href^="#"])') || target.matches('[data-href]')) show();
         }, true);
-        document.addEventListener('submit', (event) => { if (!event.defaultPrevented) show(); }, true);
+        document.addEventListener('submit', (event) => {
+            if (event.defaultPrevented || event.target.closest('[wire\\:submit], [wire\\:submit\\.prevent]')) return;
+            show();
+        }, true);
         document.addEventListener('livewire:init', () => {
             Livewire.hook('request', ({ succeed, fail }) => {
                 show();
