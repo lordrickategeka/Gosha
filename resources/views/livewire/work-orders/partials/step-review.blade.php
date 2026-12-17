@@ -41,6 +41,13 @@
                 <p class="gh-eyebrow" style="margin-bottom:4px;">Service type</p>
                 <p style="font-weight:600; font-size:13px; text-transform:capitalize;">{{ $type }}</p>
             </div>
+            @if($service_category_id || $service_type_id)
+                <div>
+                    <p class="gh-eyebrow" style="margin-bottom:4px;">Service group &amp; activity</p>
+                    <p style="font-weight:600; font-size:13px;">{{ $this->selectedServiceGroup?->name ?? '—' }}</p>
+                    <p class="gh-muted" style="font-size:12px;">{{ $this->selectedServiceActivity?->name ?? '—' }}</p>
+                </div>
+            @endif
             <div>
                 <p class="gh-eyebrow" style="margin-bottom:4px;">Priority</p>
                 <span class="gh-badge {{ match($priority) { 'high','urgent' => 'gh-badge--'.($priority === 'urgent' ? 'error' : 'warning'), 'normal' => 'gh-badge--info', default => '' } }}" style="text-transform:capitalize;">{{ $priority }}</span>

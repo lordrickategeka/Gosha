@@ -8,12 +8,15 @@ use App\Domains\Inventory\Models\InventoryItem;
 use App\Domains\Inventory\Models\InventoryMovement;
 use App\Domains\Operations\Models\ServiceBay;
 use App\Domains\ServiceConfig\Models\ServiceTemplate;
+use App\Domains\ServiceConfig\Models\ServiceCategory;
+use App\Domains\ServiceConfig\Models\ServiceType;
 use App\Models\User;
 use App\Domains\Vehicles\Models\Vehicle;
 use App\Domains\Operations\Models\WorkOrder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -65,6 +68,9 @@ class CreateWorkOrder extends Component
     // ═══════════════════════════════════════════════════════════════════════
 
     public $type = 'service';
+    public $service_category_id = null;
+    public $service_type_id = null;
+    public $serviceGroups = [];
     public $priority = 'normal';
     public $service_bay_id = null;
     public $assigned_technician_id = null;
@@ -98,6 +104,7 @@ class CreateWorkOrder extends Component
 
         // Load initial customers
         $this->loadCustomers();
+        $this->loadServiceGroups();
 
         if (!$this->estimated_completion) {
             $this->estimated_completion = now()->format('Y-m-d\\TH:i');
@@ -167,6 +174,8 @@ class CreateWorkOrder extends Component
     {
         $this->validate([
             'type'                   => 'required|in:repair,service,diagnostics,bodywork,electrical,ac,tyres,other',
+            'service_category_id'    => 'nullable|integer|exists:service_categories,id',
+            'service_type_id'        => 'nullable|integer|exists:service_types,id',
             'priority'               => 'required|in:low,normal,high,urgent',
             'service_bay_id'         => 'nullable|integer|exists:service_bays,id',
             'assigned_technician_id' => 'nullable|integer|exists:users,id',
@@ -182,6 +191,64 @@ class CreateWorkOrder extends Component
             'priority.required' => 'Please select a priority level.',
             'estimated_completion.after_or_equal' => 'Estimated completion must be now or a future date/time.',
         ]);
+
+        $this->validateSelectedService();
+    }
+
+    protected function loadServiceGroups(): void
+    {
+        $vendorId = auth()->user()->vendor_id;
+
+        $this->serviceGroups = ServiceCategory::with(['activities' => fn ($query) => $query
+                ->where('vendor_id', $vendorId)
+                ->where('is_active', true)
+                ->orderBy('name')])
+            ->where('vendor_id', $vendorId)
+            ->where('is_active', true)
+            ->whereHas('activities', fn ($query) => $query->where('vendor_id', $vendorId)->where('is_active', true))
+            ->orderBy('name')
+            ->get();
+    }
+
+    public function updatedServiceCategoryId(): void
+    {
+        $this->service_type_id = null;
+    }
+
+    public function getSelectedServiceActivitiesProperty()
+    {
+        return collect($this->serviceGroups)
+            ->firstWhere('id', (int) $this->service_category_id)?->activities ?? collect();
+    }
+
+    public function getSelectedServiceGroupProperty()
+    {
+        return collect($this->serviceGroups)->firstWhere('id', (int) $this->service_category_id);
+    }
+
+    public function getSelectedServiceActivityProperty()
+    {
+        return $this->selectedServiceActivities->firstWhere('id', (int) $this->service_type_id);
+    }
+
+    protected function validateSelectedService(): void
+    {
+        if (!$this->service_type_id) {
+            return;
+        }
+
+        $valid = ServiceType::whereKey($this->service_type_id)
+            ->where('vendor_id', auth()->user()->vendor_id)
+            ->where('service_category_id', $this->service_category_id)
+            ->where('is_active', true)
+            ->whereHas('group', fn ($query) => $query->where('vendor_id', auth()->user()->vendor_id)->where('is_active', true))
+            ->exists();
+
+        if (!$valid) {
+            throw ValidationException::withMessages([
+                'service_type_id' => 'Select an active service activity from your service group.',
+            ]);
+        }
     }
 
     public function addVehicleLeftItem(): void
@@ -765,6 +832,8 @@ class CreateWorkOrder extends Component
                 'branch_id' => $branchId,
                 'customer_id' => $this->customer_id,
                 'vehicle_id' => $this->vehicle_id,
+                'service_category_id' => $this->service_category_id ?: null,
+                'service_type_id' => $this->service_type_id ?: null,
                 'service_bay_id' => $this->service_bay_id,
                 'assigned_technician_id' => $this->assigned_technician_id,
                 'created_by' => auth()->id(),

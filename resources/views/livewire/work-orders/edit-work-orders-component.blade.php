@@ -50,6 +50,28 @@
                     </div>
 
                     <div class="gh-field">
+                        <span class="gh-label">Service group</span>
+                        <select wire:model="service_category_id" class="gh-select" style="width:100%;">
+                            <option value="">Select group (optional)â€¦</option>
+                            @foreach($serviceGroups as $group)
+                                <option value="{{ $group->id }}">{{ $group->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('service_category_id') <span class="gh-hint" style="color:var(--gh-error);">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="gh-field">
+                        <span class="gh-label">Service activity</span>
+                        <select wire:model="service_type_id" class="gh-select" style="width:100%;" @disabled(!$service_category_id)>
+                            <option value="">Select activity (optional)â€¦</option>
+                            @foreach($this->selectedServiceActivities as $activity)
+                                <option value="{{ $activity->id }}">{{ $activity->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('service_type_id') <span class="gh-hint" style="color:var(--gh-error);">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="gh-field">
                         <span class="gh-label">Priority *</span>
                         <select wire:model="priority" class="gh-select" style="width:100%;">
                             <option value="low">Low</option>

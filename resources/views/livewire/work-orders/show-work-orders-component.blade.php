@@ -83,6 +83,15 @@
                 </div>
             </div>
 
+            <!-- Service classification -->
+            @if ($workOrder->serviceGroup || $workOrder->serviceActivity)
+                <div class="gh-card gh-card--pad">
+                    <div class="gh-card__title" style="margin-bottom:8px;">Service classification</div>
+                    <p style="font-weight:700; font-size:13px;">{{ $workOrder->serviceGroup?->name ?? '—' }}</p>
+                    <p class="gh-muted" style="font-size:12px;">{{ $workOrder->serviceActivity?->name ?? 'No activity selected' }}</p>
+                </div>
+            @endif
+
             <!-- Customer Notes -->
             @if ($workOrder->customer_notes)
                 <div class="gh-card gh-card--pad">

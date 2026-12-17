@@ -30,7 +30,14 @@ class WorkshopJobcardCreate extends Component
         if ($this->jobCardId) {
             $this->jobCard = JobCard::find($this->jobCardId);
         }
-        $this->serviceTypes = ServiceType::orderBy('name')->get();
+        $vendorId = auth()->user()->vendor_id;
+        $this->serviceTypes = ServiceType::with('group')
+            ->where('vendor_id', $vendorId)
+            ->where('is_active', true)
+            ->whereHas('group', fn ($query) => $query->where('vendor_id', $vendorId)->where('is_active', true))
+            ->orderBy('service_category_id')
+            ->orderBy('name')
+            ->get();
     }
 
     public function save()
@@ -51,7 +58,7 @@ class WorkshopJobcardCreate extends Component
 
         // Basic validation for each item
         foreach ($this->mechanicalWorks as $sid => $items) {
-            $serviceExists = ServiceType::where('id', $sid)->exists();
+            $serviceExists = $this->serviceTypes->contains(fn ($service) => (int) $service->id === (int) $sid);
             if (!$serviceExists) {
                 $this->addError('mechanicalWorks', 'Invalid service type selected.');
                 return;

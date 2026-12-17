@@ -30,6 +30,8 @@ class WorkOrder extends Model
         'branch_id',
         'vehicle_id',
         'customer_id',
+        'service_category_id',
+        'service_type_id',
         'service_bay_id',
         'assigned_technician_id',
         'created_by',
@@ -71,6 +73,16 @@ class WorkOrder extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    public function serviceGroup(): BelongsTo
+    {
+        return $this->belongsTo(\App\Domains\ServiceConfig\Models\ServiceCategory::class, 'service_category_id');
+    }
+
+    public function serviceActivity(): BelongsTo
+    {
+        return $this->belongsTo(\App\Domains\ServiceConfig\Models\ServiceType::class, 'service_type_id');
     }
 
     public function serviceBay(): BelongsTo

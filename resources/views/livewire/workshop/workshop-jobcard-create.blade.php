@@ -24,13 +24,17 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                     <div class="md:col-span-1">
-                        <h3 class="font-semibold mb-2">Service Category</h3>
+                        <h3 class="font-semibold mb-2">Service group &amp; activity</h3>
                         <div>
                             <label for="service_type" class="sr-only">Service Type</label>
                             <select id="service_type" wire:model="selectedServiceType" class="block w-full border-gray-300 rounded-md text-sm p-2">
                                 <option value="">-- Select service type --</option>
-                                @foreach($serviceTypes as $st)
-                                    <option value="{{ $st->id }}">{{ $st->name }}</option>
+                                @foreach($serviceTypes->groupBy(fn ($st) => $st->group?->name ?? 'Other') as $groupName => $activities)
+                                    <optgroup label="{{ $groupName }}">
+                                        @foreach($activities as $st)
+                                            <option value="{{ $st->id }}">{{ $st->name }}</option>
+                                        @endforeach
+                                    </optgroup>
                                 @endforeach
                             </select>
                             <button wire:click.prevent="addSelectedServiceType" class="mt-2 w-full px-2 py-1 bg-primary text-primary-content text-xs rounded">Add</button>
@@ -45,7 +49,9 @@
                                 <div class="p-3 border rounded" wire:key="mw-group-{{ $serviceId }}">
                                     <div class="flex items-center justify-between mb-2">
                                         <div class="text-sm font-medium">
-                                            {{ optional($serviceTypes->firstWhere('id', (int)$serviceId))->name ?? 'Service' }}
+                                            @php($selectedService = $serviceTypes->firstWhere('id', (int) $serviceId))
+                                            {{ $selectedService?->group?->name ?? 'Service group' }}
+                                            <span class="text-gray-500">— {{ $selectedService?->name ?? 'Activity' }}</span>
                                         </div>
                                         <div class="flex items-center gap-2">
                                             <button wire:click.prevent="addItemToGroup({{ $serviceId }})" class="px-2 py-1 bg-green-600 text-white text-xs rounded">Add item</button>
