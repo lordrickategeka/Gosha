@@ -4,7 +4,7 @@
             <div>
                 <div class="gh-eyebrow">System taxonomy</div>
                 <div class="gh-card__title" style="margin-top:4px;">{{ $serviceOnly ? 'Service groups and activities' : 'Inventory categories and types' }}</div>
-                <p class="gh-muted" style="font-size:12px; margin-top:4px;">{{ $serviceOnly ? 'Create service groups such as Electrical works, then add the activities your team performs under each group.' : 'Inventory categories group your stock (for example, Filters); inventory types divide a group further (Oil filters and Air filters).' }}</p>
+                <p class="gh-muted" style="font-size:12px; margin-top:4px;">{{ $serviceOnly ? 'Create broad groups such as Electrical works, then add the activities your team performs under each group. Pricing can be added later in service templates or when creating the job.' : 'Inventory categories group your stock (for example, Filters); inventory types divide a group further (Oil filters and Air filters).' }}</p>
             </div>
             @if (session()->has('message'))
                 <div class="gh-badge gh-badge--success" style="font-size:12px; padding:8px 12px;">{{ session('message') }}</div>
@@ -19,6 +19,13 @@
                 Inventory Types <span class="gh-badge {{ $section === 'inventory_types' ? 'gh-badge--primary' : '' }}" style="margin-left:4px;">{{ $inventoryTypes->count() }}</span>
             </button>
         </div>@endunless
+
+        @if($serviceOnly)
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+                <button type="button" wire:click="openServiceCategoryCreate" class="gh-btn gh-btn--primary">+ New service group</button>
+                <button type="button" wire:click="openServiceActivityCreate" class="gh-btn">+ New activity</button>
+            </div>
+        @endif
     </div>
 
     @if($section === 'inventory_categories')
@@ -203,20 +210,6 @@
 
     @if($section === 'service_setup')
         <div class="gh-stack">
-            <div class="gh-card gh-card--pad">
-                <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px;">
-                    <div>
-                        <div class="gh-eyebrow">Service catalogue</div>
-                        <div class="gh-card__title" style="margin-top:4px;">Service groups and activities</div>
-                        <p class="gh-muted" style="font-size:12px; margin-top:4px;">Create broad groups such as Electrical works, then add the activities your team performs under each group. Pricing can be added later in service templates or when creating the job.</p>
-                    </div>
-                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                        <button type="button" wire:click="openServiceCategoryCreate" class="gh-btn gh-btn--primary">+ New service group</button>
-                        <button type="button" wire:click="openServiceActivityCreate" class="gh-btn">+ New activity</button>
-                    </div>
-                </div>
-            </div>
-
             @if($showServiceGroupModal)
             <div class="modal modal-open" role="dialog" aria-modal="true" aria-labelledby="service-group-modal-title">
                 <div class="modal-box gh-card gh-card--pad" style="max-width:34rem;">
