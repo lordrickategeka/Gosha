@@ -51,6 +51,8 @@
 
         let pending = 0;
         let hideTimer;
+        let safetyTimer;
+        const maxVisibleMs = 30000;
         const getIndicator = () => {
             let indicator = document.querySelector('[data-app-loading-indicator]');
             if (!indicator) {
@@ -63,14 +65,30 @@
             }
             return indicator;
         };
+        const reset = () => {
+            pending = 0;
+            clearTimeout(hideTimer);
+            clearTimeout(safetyTimer);
+            const indicator = document.querySelector('[data-app-loading-indicator]');
+            if (indicator) indicator.classList.remove('is-visible');
+        };
+        const scheduleSafetyReset = () => {
+            clearTimeout(safetyTimer);
+            safetyTimer = setTimeout(reset, maxVisibleMs);
+        };
         const show = () => {
             clearTimeout(hideTimer);
             pending++;
+            scheduleSafetyReset();
             requestAnimationFrame(() => getIndicator().classList.add('is-visible'));
         };
         const hide = () => {
             pending = Math.max(0, pending - 1);
-            if (pending) return;
+            if (pending) {
+                scheduleSafetyReset();
+                return;
+            }
+            clearTimeout(safetyTimer);
             hideTimer = setTimeout(() => getIndicator().classList.remove('is-visible'), 180);
         };
 
@@ -80,7 +98,7 @@
             // Livewire requests are tracked by the request hook below. Counting
             // the click as well leaves the indicator visible after the request
             // completes because only one of the two counters is decremented.
-            if (target.closest('[wire\\:click], [wire\\:click\\.prevent], [wire\\:submit], [wire\\:submit\\.prevent]')) return;
+            if (target.closest('[wire\\:click], [wire\\:click\\.prevent], [wire\\:submit], [wire\\:submit\\.prevent], [wire\\:navigate]')) return;
             if (target.matches('a[href]:not([href^="#"])') || target.matches('[data-href]')) show();
         }, true);
         document.addEventListener('submit', (event) => {
@@ -94,15 +112,13 @@
                 fail(hide);
             });
         });
-        const reset = () => {
-            pending = 0;
-            clearTimeout(hideTimer);
-            const indicator = document.querySelector('[data-app-loading-indicator]');
-            if (indicator) indicator.classList.remove('is-visible');
-        };
-
+        // Livewire navigation replaces the page without unloading the document.
+        document.addEventListener('livewire:navigate', show);
+        document.addEventListener('livewire:navigated', reset);
+        document.addEventListener('livewire:navigate-error', reset);
         window.addEventListener('pageshow', reset);
         window.addEventListener('beforeunload', reset);
+        window.addEventListener('load', reset);
         window.addEventListener('error', reset);
         window.addEventListener('unhandledrejection', reset);
     })();
