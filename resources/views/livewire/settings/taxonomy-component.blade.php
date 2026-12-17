@@ -269,14 +269,14 @@
                 <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-top:12px;">
                     <div class="gh-field" style="min-width:260px; flex:1;">
                         <span class="gh-label">Catalogue group</span>
-                        <select wire:model="catalogueGroupId" class="gh-select" style="width:100%;">
+                        <select wire:model.live="catalogueGroupId" class="gh-select" style="width:100%;">
                             <option value="">Select a common group...</option>
                             @foreach($catalogueGroups as $catalogueGroup)
                                 <option value="{{ $catalogueGroup->id }}">{{ $catalogueGroup->name }} ({{ $catalogueGroup->activities_count }} activities)</option>
                             @endforeach
                         </select>
                     </div>
-                    <button type="button" wire:click="addCatalogueGroup" class="gh-btn gh-btn--primary" @disabled(!$catalogueGroupId)>Add to my services</button>
+                    <button type="button" wire:click="addCatalogueGroup" wire:loading.attr="disabled" class="gh-btn gh-btn--primary" @disabled(!$catalogueGroupId)>Add to my services</button>
                 </div>
             </div>
 

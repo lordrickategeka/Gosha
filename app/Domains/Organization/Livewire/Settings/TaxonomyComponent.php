@@ -258,6 +258,11 @@ class TaxonomyComponent extends Component
 
     public function addCatalogueGroup(): void
     {
+        if (! $this->catalogueGroupId) {
+            session()->flash('message', 'Select a catalogue group first.');
+            return;
+        }
+
         $group = ServiceCatalogueGroup::with(['activities' => fn ($query) => $query->where('is_active', true)])
             ->where('is_active', true)
             ->findOrFail($this->catalogueGroupId);
