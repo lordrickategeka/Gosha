@@ -133,7 +133,7 @@ class ModuleRegistry
                     ['label' => 'Wash packages', 'route' => 'packages.index', 'icon' => 'washBay', 'permission' => 'view_service_templates'],
                     ['label' => 'Quality checklist', 'route' => 'templates.index', 'parameters' => ['tab' => 'quality'], 'icon' => 'templates', 'permission' => 'view_service_templates'],
                     ['label' => 'Bays', 'route' => 'bays.status', 'icon' => 'bayStatus', 'permission' => 'manage_bays'],
-                    ['label' => 'Inventory categories and types', 'route' => 'master-data.taxonomy', 'icon' => 'stock', 'permission' => 'view_settings'],
+                    ['label' => 'Inventory setup', 'route' => 'master-data.taxonomy', 'icon' => 'stock', 'permission' => 'view_settings'],
                     ['label' => 'Inventory items', 'route' => 'inventory.index', 'icon' => 'stock', 'permission' => 'view_inventory'],
                     ['label' => 'Supplier contacts', 'route' => 'suppliers.index', 'icon' => 'suppliers', 'permission' => 'view_suppliers'],
                     ['label' => 'Staff and access', 'route' => 'users.index', 'icon' => 'staff', 'permission' => 'view_users'],

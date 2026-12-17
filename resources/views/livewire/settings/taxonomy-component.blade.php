@@ -3,8 +3,8 @@
         <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:14px;">
             <div>
                 <div class="gh-eyebrow">System taxonomy</div>
-                <div class="gh-card__title" style="margin-top:4px;">{{ $serviceOnly ? 'Service groups and activities' : 'Inventory categories and types' }}</div>
-                <p class="gh-muted" style="font-size:12px; margin-top:4px;">{{ $serviceOnly ? 'Create broad groups such as Electrical works, then add the activities your team performs under each group. Pricing can be added later in service templates or when creating the job.' : 'Inventory categories group your stock (for example, Filters); inventory types divide a group further (Oil filters and Air filters).' }}</p>
+                <div class="gh-card__title" style="margin-top:4px;">{{ $serviceOnly ? 'Service groups and activities' : 'Inventory setup' }}</div>
+                <p class="gh-muted" style="font-size:12px; margin-top:4px;">{{ $serviceOnly ? 'Create broad groups such as Electrical works, then add the activities your team performs under each group. Pricing can be added later in service templates or when creating the job.' : 'Organize inventory categories and types for your parts, supplies, tools and consumables.' }}</p>
             </div>
             @if (session()->has('message'))
                 <div class="gh-badge gh-badge--success" style="font-size:12px; padding:8px 12px;">{{ session('message') }}</div>
