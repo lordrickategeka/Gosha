@@ -43,6 +43,7 @@ class Billing extends Component
         return VendorSubscription::where('status', VendorSubscription::STATUS_TRIAL)
             ->where('trial_ends_at', '<=', now()->addDays(7))
             ->where('trial_ends_at', '>', now()->subDay())
+            ->whereHas('vendor')
             ->with(['vendor', 'plan'])
             ->orderBy('trial_ends_at')
             ->get();
@@ -50,7 +51,8 @@ class Billing extends Component
 
     public function getRecentInvoicesProperty()
     {
-        return VendorPlatformInvoice::with('vendor')
+        return VendorPlatformInvoice::whereHas('vendor')
+            ->with('vendor')
             ->orderByDesc('created_at')
             ->limit(10)
             ->get();

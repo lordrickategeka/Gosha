@@ -61,12 +61,14 @@
                         <thead><tr><th>Vendor</th><th>Plan</th><th>Expires</th><th></th></tr></thead>
                         <tbody>
                             @foreach($this->expiringTrials as $sub)
+                                @if($sub->vendor && $sub->plan)
                                 <tr style="{{ $sub->trial_ends_at->diffInDays(now()) <= 3 ? 'background:var(--gh-warning-bg);' : '' }}">
                                     <td><a href="{{ route('platform.vendors.show', $sub->vendor) }}" class="is-ref" style="font-weight:700;">{{ $sub->vendor->name }}</a></td>
                                     <td class="gh-muted">{{ $sub->plan->name }}</td>
                                     <td>{{ $sub->trial_ends_at->diffForHumans() }}</td>
                                     <td style="text-align:right;"><a href="{{ route('platform.vendors.show', $sub->vendor) }}" class="gh-btn gh-btn--primary gh-btn--sm">Manage</a></td>
                                 </tr>
+                                @endif
                             @endforeach
                         </tbody>
                     </table>
@@ -94,6 +96,7 @@
                     </thead>
                     <tbody>
                         @foreach($this->recentInvoices as $invoice)
+                            @if($invoice->vendor)
                             <tr>
                                 <td class="is-ref" style="font-family:monospace; font-size:11px;">{{ $invoice->invoice_number }}</td>
                                 <td><a href="{{ route('platform.vendors.show', $invoice->vendor) }}" style="color:var(--gh-ink-body);">{{ $invoice->vendor->name }}</a></td>
@@ -109,6 +112,7 @@
                                 </td>
                                 <td style="{{ $invoice->isOverdue() ? 'color:var(--gh-error); font-weight:700;' : '' }}">{{ $invoice->due_date?->format('d M Y') ?? '—' }}</td>
                             </tr>
+                            @endif
                         @endforeach
                     </tbody>
                 </table>
