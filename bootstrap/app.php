@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->web(append: [
+            \App\Http\Middleware\LogSlowRequests::class,
             \App\Http\Middleware\EnsureBranchSession::class,
             \App\Http\Middleware\EnsurePasswordChanged::class,
             \App\Http\Middleware\EnforceSubscriptionAccess::class,
