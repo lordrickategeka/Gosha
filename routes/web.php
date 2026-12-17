@@ -216,13 +216,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', \App\Domains\ServiceConfig\Livewire\Templates\TemplatesComponent::class)->name('index');
     });
 
-    // // Service Types
-    Route::get('/service-types', \App\Domains\ServiceConfig\Livewire\ServiceTypesComponent::class)
+    // Legacy service taxonomy links now open the unified service setup screen.
+    Route::get('/service-types', fn () => redirect()->route('master-data.taxonomy', ['section' => 'service_setup']))
         ->name('service-types.index')
         ->middleware('can:view_service_templates');
 
-    // // Service Categories
-    Route::get('/service-categories', \App\Domains\ServiceConfig\Livewire\ServiceCategoriesComponent::class)
+    Route::get('/service-categories', fn () => redirect()->route('master-data.taxonomy', ['section' => 'service_setup']))
         ->name('service-categories.index')
         ->middleware('can:view_service_templates');
 

@@ -18,11 +18,8 @@
             <button type="button" wire:click="setSection('inventory_types')" class="gh-chip gh-chip--round {{ $section === 'inventory_types' ? 'is-active' : '' }}">
                 Inventory Types <span class="gh-badge {{ $section === 'inventory_types' ? 'gh-badge--primary' : '' }}" style="margin-left:4px;">{{ $inventoryTypes->count() }}</span>
             </button>
-            <button type="button" wire:click="setSection('service_types')" class="gh-chip gh-chip--round {{ $section === 'service_types' ? 'is-active' : '' }}">
-                Service Types <span class="gh-badge {{ $section === 'service_types' ? 'gh-badge--primary' : '' }}" style="margin-left:4px;">{{ $serviceTypes->count() }}</span>
-            </button>
-            <button type="button" wire:click="setSection('service_categories')" class="gh-chip gh-chip--round {{ $section === 'service_categories' ? 'is-active' : '' }}">
-                Service Categories <span class="gh-badge {{ $section === 'service_categories' ? 'gh-badge--primary' : '' }}" style="margin-left:4px;">{{ $serviceCategories->count() }}</span>
+            <button type="button" wire:click="setSection('service_setup')" class="gh-chip gh-chip--round {{ $section === 'service_setup' ? 'is-active' : '' }}">
+                Service setup <span class="gh-badge {{ $section === 'service_setup' ? 'gh-badge--primary' : '' }}" style="margin-left:4px;">{{ $serviceCategories->count() }} groups · {{ $serviceTypes->count() }} activities</span>
             </button>
         </div>
     </div>
@@ -204,6 +201,85 @@
                     </table>
                 </div>
             </div>
+        </div>
+    @endif
+
+    @if($section === 'service_setup')
+        <div class="gh-stack">
+            <div class="gh-card gh-card--pad">
+                <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px;">
+                    <div>
+                        <div class="gh-eyebrow">Service catalogue</div>
+                        <div class="gh-card__title" style="margin-top:4px;">Service groups and activities</div>
+                        <p class="gh-muted" style="font-size:12px; margin-top:4px;">Create broad groups such as Electrical works, then add the activities your team performs under each group. Pricing can be added later in service templates or when creating the job.</p>
+                    </div>
+                    <button type="button" wire:click="openServiceCategoryCreate" class="gh-btn gh-btn--primary">+ New service group</button>
+                </div>
+            </div>
+
+            <div class="gh-grid-2">
+                <div class="gh-card gh-card--pad">
+                    <div class="gh-card__title">{{ $serviceCategoryId ? 'Edit service group' : 'New service group' }}</div>
+                    <form wire:submit.prevent="saveServiceGroup" class="gh-stack" style="margin-top:14px;">
+                        <div class="gh-field">
+                            <span class="gh-label">Group name *</span>
+                            <input type="text" wire:model.defer="serviceCategoryName" class="gh-input" style="width:100%;" placeholder="Electrical works">
+                            @error('serviceCategoryName') <span class="gh-hint" style="color:var(--gh-error);">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="gh-field">
+                            <span class="gh-label">Description</span>
+                            <textarea wire:model.defer="serviceCategoryDescription" rows="3" class="gh-input" style="width:100%;" placeholder="Electrical diagnosis and repairs."></textarea>
+                        </div>
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" wire:model="serviceCategoryIsActive"><span style="font-weight:600; font-size:12.5px;">Active</span></label>
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            @if($serviceCategoryId)<button type="button" wire:click="openServiceCategoryCreate" class="gh-btn">Cancel</button>@endif
+                            <button type="submit" class="gh-btn gh-btn--primary">{{ $serviceCategoryId ? 'Update' : 'Create' }} group</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="gh-card gh-card--pad">
+                    <div class="gh-card__title">{{ $serviceActivityId ? 'Edit service activity' : 'New service activity' }}</div>
+                    <form wire:submit.prevent="saveServiceActivity" class="gh-stack" style="margin-top:14px;">
+                        <div class="gh-field">
+                            <span class="gh-label">Service group *</span>
+                            <select wire:model="serviceActivityGroupId" class="gh-select" style="width:100%;"><option value="">Select group...</option>@foreach($serviceCategories as $group)<option value="{{ $group->id }}">{{ $group->name }}</option>@endforeach</select>
+                            @error('serviceActivityGroupId') <span class="gh-hint" style="color:var(--gh-error);">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="gh-field"><span class="gh-label">Activity name *</span><input type="text" wire:model.defer="serviceActivityName" class="gh-input" style="width:100%;" placeholder="Dashboard wiring">@error('serviceActivityName') <span class="gh-hint" style="color:var(--gh-error);">{{ $message }}</span> @enderror</div>
+                        <div class="gh-grid-2">
+                            <div class="gh-field"><span class="gh-label">Default price (optional)</span><input type="number" min="0" step="0.01" wire:model.defer="serviceActivityPrice" class="gh-input" style="width:100%;" placeholder="Set later">@error('serviceActivityPrice') <span class="gh-hint" style="color:var(--gh-error);">{{ $message }}</span> @enderror</div>
+                            <div class="gh-field"><span class="gh-label">Duration (optional)</span><input type="number" min="1" wire:model.defer="serviceActivityEstimatedDuration" class="gh-input" style="width:100%;" placeholder="Minutes">@error('serviceActivityEstimatedDuration') <span class="gh-hint" style="color:var(--gh-error);">{{ $message }}</span> @enderror</div>
+                        </div>
+                        <div class="gh-field"><span class="gh-label">Description</span><textarea wire:model.defer="serviceActivityDescription" rows="2" class="gh-input" style="width:100%;"></textarea></div>
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" wire:model="serviceActivityIsActive"><span style="font-weight:600; font-size:12.5px;">Active</span></label>
+                        <div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" wire:click="openServiceActivityCreate" class="gh-btn">Clear</button><button type="submit" class="gh-btn gh-btn--primary">{{ $serviceActivityId ? 'Update' : 'Add' }} activity</button></div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="gh-card gh-card--flush">
+                <div class="gh-table-scroll"><table class="gh-table"><thead><tr><th>Service group</th><th>Activities</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead><tbody>
+                    @forelse($serviceCategories as $group)
+                        <tr>
+                            <td><strong>{{ $group->name }}</strong>@if($group->description)<div class="gh-muted" style="font-size:11px;">{{ $group->description }}</div>@endif</td>
+                            <td><div style="display:flex; flex-wrap:wrap; gap:5px;">@forelse($group->activities as $activity)<span class="gh-badge">{{ $activity->name }}@if($activity->price !== null) · UGX {{ number_format($activity->price, 0) }}@endif</span>@empty<span class="gh-muted">No activities yet</span>@endforelse</div></td>
+                            <td><span class="gh-badge {{ $group->is_active ? 'gh-badge--success' : 'gh-badge--warning' }}">{{ $group->is_active ? 'Active' : 'Inactive' }}</span></td>
+                            <td style="text-align:right; white-space:nowrap;"><button type="button" wire:click="editServiceGroup({{ $group->id }})" class="gh-btn gh-btn--sm">Edit group</button><button type="button" wire:click="deleteServiceGroup({{ $group->id }})" class="gh-btn gh-btn--sm" style="color:var(--gh-error);">Delete</button></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" style="text-align:center; padding:40px; color:var(--gh-ink-faint);">No service groups found.</td></tr>
+                    @endforelse
+                </tbody></table></div>
+            </div>
+
+            <div class="gh-card gh-card--flush"><div class="gh-table-scroll"><table class="gh-table"><thead><tr><th>Activity</th><th>Group</th><th>Default price</th><th>Duration</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead><tbody>
+                @forelse($serviceTypes as $activity)
+                    <tr><td><strong>{{ $activity->name }}</strong>@if($activity->description)<div class="gh-muted" style="font-size:11px;">{{ $activity->description }}</div>@endif</td><td>{{ $activity->group?->name ?? 'Unassigned' }}</td><td>{{ $activity->price === null ? 'Set later' : 'UGX '.number_format($activity->price, 0) }}</td><td>{{ $activity->estimated_duration ? $activity->estimated_duration.' min' : 'Set later' }}</td><td><span class="gh-badge {{ $activity->is_active ? 'gh-badge--success' : 'gh-badge--warning' }}">{{ $activity->is_active ? 'Active' : 'Inactive' }}</span></td><td style="text-align:right; white-space:nowrap;"><button type="button" wire:click="editServiceActivity({{ $activity->id }})" class="gh-btn gh-btn--sm">Edit</button><button type="button" wire:click="deleteServiceActivity({{ $activity->id }})" class="gh-btn gh-btn--sm" style="color:var(--gh-error);">Delete</button></td></tr>
+                @empty
+                    <tr><td colspan="6" style="text-align:center; padding:40px; color:var(--gh-ink-faint);">No service activities found.</td></tr>
+                @endforelse
+            </tbody></table></div></div>
         </div>
     @endif
 

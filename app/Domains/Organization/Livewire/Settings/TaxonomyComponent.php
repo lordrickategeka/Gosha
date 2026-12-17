@@ -24,7 +24,10 @@ class TaxonomyComponent extends Component
     public function mount(): void
     {
         $this->standalone = request()->routeIs('master-data.taxonomy');
-        if (! in_array($this->section, ['inventory_categories', 'inventory_types', 'service_types', 'service_categories'], true)) {
+        if (in_array($this->section, ['service_types', 'service_categories'], true)) {
+            $this->section = 'service_setup';
+        }
+        if (! in_array($this->section, ['inventory_categories', 'inventory_types', 'service_setup'], true)) {
             $this->section = 'inventory_categories';
         }
     }
@@ -65,9 +68,23 @@ class TaxonomyComponent extends Component
 
     public bool $serviceCategoryIsActive = true;
 
+    public ?int $serviceActivityId = null;
+
+    public ?int $serviceActivityGroupId = null;
+
+    public string $serviceActivityName = '';
+
+    public string $serviceActivityDescription = '';
+
+    public $serviceActivityPrice = null;
+
+    public $serviceActivityEstimatedDuration = null;
+
+    public bool $serviceActivityIsActive = true;
+
     public function setSection(string $section): void
     {
-        $allowed = ['inventory_categories', 'inventory_types', 'service_types', 'service_categories'];
+        $allowed = ['inventory_categories', 'inventory_types', 'service_setup'];
 
         if (! in_array($section, $allowed, true)) {
             return;
@@ -75,6 +92,127 @@ class TaxonomyComponent extends Component
 
         $this->section = $section;
         $this->resetPage();
+        $this->resetValidation();
+    }
+
+    protected function serviceGroupRules(): array
+    {
+        return [
+            'serviceCategoryName' => ['required', 'string', 'max:255', Rule::unique('service_categories', 'name')->ignore($this->serviceCategoryId)],
+            'serviceCategoryDescription' => 'nullable|string',
+            'serviceCategoryIsActive' => 'boolean',
+        ];
+    }
+
+    public function saveServiceGroup(): void
+    {
+        $validated = $this->validate($this->serviceGroupRules());
+        $data = [
+            'name' => $validated['serviceCategoryName'],
+            'description' => $validated['serviceCategoryDescription'] ?: null,
+            'is_active' => $validated['serviceCategoryIsActive'],
+        ];
+
+        if ($this->serviceCategoryId) {
+            ServiceCategory::findOrFail($this->serviceCategoryId)->update($data);
+            $message = 'Service group updated successfully.';
+        } else {
+            ServiceCategory::create($data);
+            $message = 'Service group created successfully.';
+        }
+
+        $this->resetServiceCategoryForm();
+        session()->flash('message', $message);
+    }
+
+    public function editServiceGroup(int $id): void
+    {
+        $this->editServiceCategory($id);
+    }
+
+    public function deleteServiceGroup(int $id): void
+    {
+        $group = ServiceCategory::withCount('activities')->findOrFail($id);
+        if ($group->activities_count > 0) {
+            session()->flash('message', 'Move or delete the activities in this group before deleting it.');
+            return;
+        }
+        $group->delete();
+        session()->flash('message', 'Service group deleted successfully.');
+    }
+
+    protected function serviceActivityRules(): array
+    {
+        return [
+            'serviceActivityGroupId' => 'required|exists:service_categories,id',
+            'serviceActivityName' => [
+                'required', 'string', 'max:255',
+                Rule::unique('service_types', 'name')->ignore($this->serviceActivityId)
+                    ->where(fn ($query) => $query->where('service_category_id', $this->serviceActivityGroupId)),
+            ],
+            'serviceActivityDescription' => 'nullable|string',
+            'serviceActivityPrice' => 'nullable|numeric|min:0',
+            'serviceActivityEstimatedDuration' => 'nullable|integer|min:1',
+            'serviceActivityIsActive' => 'boolean',
+        ];
+    }
+
+    public function saveServiceActivity(): void
+    {
+        $validated = $this->validate($this->serviceActivityRules());
+        $data = [
+            'service_category_id' => $validated['serviceActivityGroupId'],
+            'name' => $validated['serviceActivityName'],
+            'description' => $validated['serviceActivityDescription'] ?: null,
+            'price' => $validated['serviceActivityPrice'] === '' ? null : $validated['serviceActivityPrice'],
+            'estimated_duration' => $validated['serviceActivityEstimatedDuration'] === '' ? null : $validated['serviceActivityEstimatedDuration'],
+            'is_active' => $validated['serviceActivityIsActive'],
+        ];
+
+        if ($this->serviceActivityId) {
+            ServiceType::findOrFail($this->serviceActivityId)->update($data);
+            $message = 'Service activity updated successfully.';
+        } else {
+            ServiceType::create($data);
+            $message = 'Service activity created successfully.';
+        }
+
+        $this->resetServiceActivityForm();
+        session()->flash('message', $message);
+    }
+
+    public function openServiceActivityCreate(): void
+    {
+        $this->resetServiceActivityForm();
+    }
+
+    public function editServiceActivity(int $id): void
+    {
+        $activity = ServiceType::findOrFail($id);
+        $this->serviceActivityId = $activity->id;
+        $this->serviceActivityGroupId = $activity->service_category_id;
+        $this->serviceActivityName = $activity->name;
+        $this->serviceActivityDescription = $activity->description ?? '';
+        $this->serviceActivityPrice = $activity->price;
+        $this->serviceActivityEstimatedDuration = $activity->estimated_duration;
+        $this->serviceActivityIsActive = (bool) $activity->is_active;
+    }
+
+    public function deleteServiceActivity(int $id): void
+    {
+        $activity = ServiceType::findOrFail($id);
+        if ($activity->jobCards()->exists() || $activity->commissionPriceLists()->exists()) {
+            session()->flash('message', 'This activity is already in use. Deactivate it instead of deleting it.');
+            return;
+        }
+        $activity->delete();
+        session()->flash('message', 'Service activity deleted successfully.');
+    }
+
+    protected function resetServiceActivityForm(): void
+    {
+        $this->reset(['serviceActivityId', 'serviceActivityGroupId', 'serviceActivityName', 'serviceActivityDescription', 'serviceActivityPrice', 'serviceActivityEstimatedDuration']);
+        $this->serviceActivityIsActive = true;
         $this->resetValidation();
     }
 
@@ -428,8 +566,8 @@ class TaxonomyComponent extends Component
             'inventoryTypes' => InventoryType::with('category')->whereHas('category', fn ($q) => $q->where('vendor_id', $vendorId))
                 ->orderBy('name')
                 ->get(),
-            'serviceTypes' => ServiceType::orderBy('name')->get(),
-            'serviceCategories' => ServiceCategory::orderBy('name')->get(),
+            'serviceTypes' => ServiceType::with('group')->orderBy('name')->get(),
+            'serviceCategories' => ServiceCategory::with(['activities' => fn ($query) => $query->orderBy('name')])->orderBy('name')->get(),
             'inventoryCategoryParents' => InventoryCategory::where('vendor_id', $vendorId)
                 ->where('type', $this->inventoryCategoryType)
                 ->whereNull('parent_id')
