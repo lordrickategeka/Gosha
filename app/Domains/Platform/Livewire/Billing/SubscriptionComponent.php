@@ -77,7 +77,19 @@ class SubscriptionComponent extends Component
             $subscription->refresh()->load('plan');
         }
 
-        $invoices = \App\Domains\Platform\Models\VendorPlatformInvoice::where('vendor_id', $vendor?->id)->orderByDesc('id')->limit(30)->get();
+        $invoices = \App\Domains\Platform\Models\VendorPlatformInvoice::where('vendor_id', $vendor?->id)
+            ->orderByDesc('id')->limit(30)->get()
+            // Older releases could create the same unpaid self-service quote
+            // on more than one subscription row. Show one actionable invoice
+            // until those legacy rows are settled or cancelled.
+            ->unique(function ($invoice) {
+                $targetPlanId = $invoice->metadata['target_plan_id'] ?? null;
+                $unpaid = in_array($invoice->status, ['pending', 'partially_paid', 'overdue'], true);
+
+                return $unpaid && $invoice->type === 'subscription' && $targetPlanId
+                    ? 'open-subscription-'.$targetPlanId
+                    : 'invoice-'.$invoice->id;
+            })->values();
 
         return view('livewire.billing.subscription-component', [
             'vendor' => $vendor,
