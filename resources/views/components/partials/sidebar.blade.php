@@ -34,6 +34,12 @@
             </a>
         @endif
 
+        @if(auth()->user()?->isPlatformUser())
+            <a href="{{ route('platform.service-catalogue') }}" wire:navigate class="gh-nav-item {{ request()->routeIs('platform.service-catalogue') ? 'is-active' : '' }}">
+                <span class="gh-nav-item__label"><x-icon name="settings" class="gh-icon" /> Service catalogue</span>
+            </a>
+        @endif
+
         @if ($currentModule)
             <div class="gh-module-chip">
                 <div class="gh-module-chip__icon"><x-icon :name="$currentModule['icon']" class="gh-icon" /></div>

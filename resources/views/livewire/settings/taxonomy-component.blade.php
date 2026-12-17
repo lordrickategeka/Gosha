@@ -263,6 +263,23 @@
             </div>
             @endif
 
+            <div class="gh-card gh-card--pad">
+                <div class="gh-card__title">Common service catalogue</div>
+                <p class="gh-muted" style="font-size:12px; margin-top:4px;">Choose a group from the admin catalogue to copy its activities into your garage. The copied services belong to your garage and can be edited later.</p>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-top:12px;">
+                    <div class="gh-field" style="min-width:260px; flex:1;">
+                        <span class="gh-label">Catalogue group</span>
+                        <select wire:model="catalogueGroupId" class="gh-select" style="width:100%;">
+                            <option value="">Select a common group...</option>
+                            @foreach($catalogueGroups as $catalogueGroup)
+                                <option value="{{ $catalogueGroup->id }}">{{ $catalogueGroup->name }} ({{ $catalogueGroup->activities_count }} activities)</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button type="button" wire:click="addCatalogueGroup" class="gh-btn gh-btn--primary" @disabled(!$catalogueGroupId)>Add to my services</button>
+                </div>
+            </div>
+
             <div class="gh-card gh-card--flush">
                 <div class="gh-table-scroll"><table class="gh-table"><thead><tr><th>Service group</th><th>Activity</th><th>Default price</th><th>Duration</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead><tbody>
                     @forelse($serviceCategories as $group)

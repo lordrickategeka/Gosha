@@ -257,6 +257,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/catalog', \App\Domains\Marketplace\Livewire\Platform\Catalog\Index::class)->name('catalog.index');
         Route::get('/billing', \App\Domains\Platform\Livewire\Platform\Billing::class)->name('billing');
         Route::get('/integrations', \App\Domains\Platform\Livewire\Platform\ApiIntegrationsComponent::class)->name('integrations.index');
+        Route::get('/service-catalogue', \App\Domains\Platform\Livewire\Platform\ServiceCatalogue::class)->name('service-catalogue');
     });
 
     // new vendor -platform -pricing

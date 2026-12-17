@@ -11,7 +11,7 @@ class ServiceCategory extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name',
+        'vendor_id', 'name',
         'description',
         'is_active',
     ];
@@ -19,6 +19,11 @@ class ServiceCategory extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    public function vendor()
+    {
+        return $this->belongsTo(\App\Domains\Platform\Models\Vendor::class);
+    }
 
     public function activities(): HasMany
     {

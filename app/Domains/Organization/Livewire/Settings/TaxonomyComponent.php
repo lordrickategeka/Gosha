@@ -5,6 +5,7 @@ namespace App\Domains\Organization\Livewire\Settings;
 use App\Domains\Inventory\Models\InventoryCategory;
 use App\Domains\Inventory\Models\InventoryType;
 use App\Domains\ServiceConfig\Models\ServiceCategory;
+use App\Domains\ServiceConfig\Models\ServiceCatalogueGroup;
 use App\Domains\ServiceConfig\Models\ServiceType;
 use App\Shared\Helpers\NumberGeneratorHelper;
 use Illuminate\Support\Facades\DB;
@@ -97,6 +98,8 @@ class TaxonomyComponent extends Component
 
     public bool $showServiceActivityModal = false;
 
+    public ?int $catalogueGroupId = null;
+
     public function setSection(string $section): void
     {
         $allowed = $this->serviceOnly ? ['service_setup'] : ['inventory_categories', 'inventory_types'];
@@ -112,8 +115,9 @@ class TaxonomyComponent extends Component
 
     protected function serviceGroupRules(): array
     {
+        $vendorId = (int) auth()->user()->vendor_id;
         return [
-            'serviceCategoryName' => ['required', 'string', 'max:255', Rule::unique('service_categories', 'name')->ignore($this->serviceCategoryId)],
+            'serviceCategoryName' => ['required', 'string', 'max:255', Rule::unique('service_categories', 'name')->ignore($this->serviceCategoryId)->where(fn ($query) => $query->where('vendor_id', $vendorId))],
             'serviceCategoryDescription' => 'nullable|string',
             'serviceCategoryIsActive' => 'boolean',
         ];
@@ -123,13 +127,14 @@ class TaxonomyComponent extends Component
     {
         $validated = $this->validate($this->serviceGroupRules());
         $data = [
+            'vendor_id' => auth()->user()->vendor_id,
             'name' => $validated['serviceCategoryName'],
             'description' => $validated['serviceCategoryDescription'] ?: null,
             'is_active' => $validated['serviceCategoryIsActive'],
         ];
 
         if ($this->serviceCategoryId) {
-            ServiceCategory::findOrFail($this->serviceCategoryId)->update($data);
+            ServiceCategory::where('vendor_id', auth()->user()->vendor_id)->findOrFail($this->serviceCategoryId)->update($data);
             $message = 'Service group updated successfully.';
         } else {
             ServiceCategory::create($data);
@@ -147,7 +152,7 @@ class TaxonomyComponent extends Component
 
     public function deleteServiceGroup(int $id): void
     {
-        $group = ServiceCategory::withCount('activities')->findOrFail($id);
+        $group = ServiceCategory::where('vendor_id', auth()->user()->vendor_id)->withCount('activities')->findOrFail($id);
         if ($group->activities_count > 0) {
             session()->flash('message', 'Move or delete the activities in this group before deleting it.');
             return;
@@ -159,11 +164,11 @@ class TaxonomyComponent extends Component
     protected function serviceActivityRules(): array
     {
         return [
-            'serviceActivityGroupId' => 'required|exists:service_categories,id',
+            'serviceActivityGroupId' => ['required', Rule::exists('service_categories', 'id')->where(fn ($query) => $query->where('vendor_id', auth()->user()->vendor_id))],
             'serviceActivityName' => [
                 'required', 'string', 'max:255',
                 Rule::unique('service_types', 'name')->ignore($this->serviceActivityId)
-                    ->where(fn ($query) => $query->where('service_category_id', $this->serviceActivityGroupId)),
+                    ->where(fn ($query) => $query->where('service_category_id', $this->serviceActivityGroupId)->where('vendor_id', auth()->user()->vendor_id)),
             ],
             'serviceActivityDescription' => 'nullable|string',
             'serviceActivityPrice' => 'nullable|numeric|min:0',
@@ -176,6 +181,7 @@ class TaxonomyComponent extends Component
     {
         $validated = $this->validate($this->serviceActivityRules());
         $data = [
+            'vendor_id' => auth()->user()->vendor_id,
             'service_category_id' => $validated['serviceActivityGroupId'],
             'name' => $validated['serviceActivityName'],
             'description' => $validated['serviceActivityDescription'] ?: null,
@@ -185,7 +191,7 @@ class TaxonomyComponent extends Component
         ];
 
         if ($this->serviceActivityId) {
-            ServiceType::findOrFail($this->serviceActivityId)->update($data);
+            ServiceType::where('vendor_id', auth()->user()->vendor_id)->findOrFail($this->serviceActivityId)->update($data);
             $message = 'Service activity updated successfully.';
         } else {
             ServiceType::create($data);
@@ -209,7 +215,7 @@ class TaxonomyComponent extends Component
 
     public function editServiceActivity(int $id): void
     {
-        $activity = ServiceType::findOrFail($id);
+        $activity = ServiceType::where('vendor_id', auth()->user()->vendor_id)->findOrFail($id);
         $this->serviceActivityId = $activity->id;
         $this->serviceActivityGroupId = $activity->service_category_id;
         $this->serviceActivityName = $activity->name;
@@ -248,6 +254,35 @@ class TaxonomyComponent extends Component
         $this->serviceActivityIsActive = true;
         $this->showServiceActivityModal = false;
         $this->resetValidation();
+    }
+
+    public function addCatalogueGroup(): void
+    {
+        $group = ServiceCatalogueGroup::with(['activities' => fn ($query) => $query->where('is_active', true)])
+            ->where('is_active', true)
+            ->findOrFail($this->catalogueGroupId);
+        $vendorId = auth()->user()->vendor_id;
+
+        $vendorGroup = ServiceCategory::firstOrCreate(
+            ['vendor_id' => $vendorId, 'name' => $group->name],
+            ['description' => $group->description, 'is_active' => true]
+        );
+
+        foreach ($group->activities as $activity) {
+            ServiceType::firstOrCreate(
+                ['vendor_id' => $vendorId, 'service_category_id' => $vendorGroup->id, 'name' => $activity->name],
+                [
+                    'service_catalogue_activity_id' => $activity->id,
+                    'description' => $activity->description,
+                    'price' => $activity->default_price,
+                    'estimated_duration' => $activity->estimated_duration,
+                    'is_active' => true,
+                ]
+            );
+        }
+
+        $this->catalogueGroupId = null;
+        session()->flash('message', "{$group->name} has been added to your service setup.");
     }
 
     public function updatedInventoryCategoryName(): void
@@ -526,12 +561,13 @@ class TaxonomyComponent extends Component
 
     protected function serviceCategoryRules(): array
     {
+        $vendorId = (int) auth()->user()->vendor_id;
         return [
             'serviceCategoryName' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('service_categories', 'name')->ignore($this->serviceCategoryId),
+                Rule::unique('service_categories', 'name')->ignore($this->serviceCategoryId)->where(fn ($query) => $query->where('vendor_id', $vendorId)),
             ],
             'serviceCategoryDescription' => 'nullable|string',
             'serviceCategoryIsActive' => 'boolean',
@@ -551,7 +587,7 @@ class TaxonomyComponent extends Component
 
     public function editServiceCategory(int $id): void
     {
-        $category = ServiceCategory::findOrFail($id);
+        $category = ServiceCategory::where('vendor_id', auth()->user()->vendor_id)->findOrFail($id);
 
         $this->serviceCategoryId = $category->id;
         $this->serviceCategoryName = $category->name;
@@ -565,13 +601,14 @@ class TaxonomyComponent extends Component
         $validated = $this->validate($this->serviceCategoryRules());
 
         $data = [
+            'vendor_id' => auth()->user()->vendor_id,
             'name' => $validated['serviceCategoryName'],
             'description' => $validated['serviceCategoryDescription'] ?: null,
             'is_active' => $validated['serviceCategoryIsActive'],
         ];
 
         if ($this->serviceCategoryId) {
-            ServiceCategory::findOrFail($this->serviceCategoryId)->update($data);
+            ServiceCategory::where('vendor_id', auth()->user()->vendor_id)->findOrFail($this->serviceCategoryId)->update($data);
             $message = 'Service category updated successfully.';
         } else {
             ServiceCategory::create($data);
@@ -584,7 +621,7 @@ class TaxonomyComponent extends Component
 
     public function deleteServiceCategory(int $id): void
     {
-        ServiceCategory::findOrFail($id)->delete();
+        ServiceCategory::where('vendor_id', auth()->user()->vendor_id)->findOrFail($id)->delete();
         session()->flash('message', 'Service category deleted successfully.');
     }
 
@@ -608,8 +645,9 @@ class TaxonomyComponent extends Component
             'inventoryTypes' => InventoryType::with('category')->whereHas('category', fn ($q) => $q->where('vendor_id', $vendorId))
                 ->orderBy('name')
                 ->get(),
-            'serviceTypes' => ServiceType::with('group')->orderBy('name')->get(),
-            'serviceCategories' => ServiceCategory::with(['activities' => fn ($query) => $query->orderBy('name')])->orderBy('name')->get(),
+            'serviceTypes' => ServiceType::with('group')->where('vendor_id', $vendorId)->orderBy('name')->get(),
+            'serviceCategories' => ServiceCategory::with(['activities' => fn ($query) => $query->where('vendor_id', $vendorId)->orderBy('name')])->where('vendor_id', $vendorId)->orderBy('name')->get(),
+            'catalogueGroups' => ServiceCatalogueGroup::withCount('activities')->where('is_active', true)->with(['activities' => fn ($query) => $query->where('is_active', true)->orderBy('name')])->orderBy('name')->get(),
             'inventoryCategoryParents' => InventoryCategory::where('vendor_id', $vendorId)
                 ->where('type', $this->inventoryCategoryType)
                 ->whereNull('parent_id')

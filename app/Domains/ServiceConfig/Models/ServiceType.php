@@ -12,7 +12,7 @@ class ServiceType extends Model
     use HasFactory;
 
     protected $fillable = [
-        'service_category_id', 'name', 'description', 'price', 'estimated_duration', 'is_active'
+        'vendor_id', 'service_category_id', 'service_catalogue_activity_id', 'name', 'description', 'price', 'estimated_duration', 'is_active'
     ];
 
     protected $casts = [
@@ -24,6 +24,16 @@ class ServiceType extends Model
     public function group(): BelongsTo
     {
         return $this->belongsTo(ServiceCategory::class, 'service_category_id');
+    }
+
+    public function vendor()
+    {
+        return $this->belongsTo(\App\Domains\Platform\Models\Vendor::class);
+    }
+
+    public function catalogueActivity(): BelongsTo
+    {
+        return $this->belongsTo(ServiceCatalogueActivity::class, 'service_catalogue_activity_id');
     }
 
     public function jobCards()
