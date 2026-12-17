@@ -121,7 +121,7 @@
                     <div class="rounded-xl bg-base-200 p-4 text-sm space-y-2">
                         <h3 class="font-semibold">Tools available in GarageHQ</h3>
                         <p>Repair work orders and job cards · Wash operations · Customer and vehicle history · Inventory and parts · Staff and commissions · Expenses and reports</p>
-                        <p class="text-base-content/60">Your team's roles control access to individual tools. Trial access ends after 14 days; your data stays safe while you choose a subscription.</p>
+                        <p class="text-base-content/60">Your team's roles control access to individual tools. Trial access ends after {{ $this->selectedPlan?->trial_days ?: 14 }} days; your data stays safe while you choose a subscription.</p>
                     </div>
                 @else
                     @php($plan = $this->selectedPlan)
@@ -148,10 +148,10 @@
                     </div>
                     <div class="rounded-xl bg-base-200 p-4 text-sm">
                         @if($plan?->is_trial)
-                            Your 14-day trial starts when you create your garage. No card is required for this trial. We'll email your expiry date and reminders. After 14 days, choose and pay for a subscription to continue. No automatic charge.
+                            Your {{ $plan->trial_days }}-day trial starts when you create your garage. No card is required for this trial. We'll email your expiry date and reminders. After {{ $plan->trial_days }} days, choose and pay for a subscription to continue. No automatic charge.
                         @endif
                         @if($this->dueNow > 0 || $plan?->setup_fee > 0)
-                            Next, we'll take you to billing to review and pay your invoices.
+                            Next, we'll take you to secure Flutterwave checkout to complete payment.
                         @else
                             Next, we'll take you to your dashboard to set up services, invite staff, and add your first customer.
                         @endif

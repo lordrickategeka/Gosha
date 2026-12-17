@@ -3,8 +3,10 @@
     <h1 class="text-2xl font-bold">My Subscription</h1>
     @if($awaitingApproval)
         <div class="alert alert-info">Your supplier business is awaiting approval. Your trial clock and paid billing have not started.</div>
+    @elseif($restricted && $subscription?->status === 'paused')
+        <div class="alert alert-warning" role="alert"><span>Payment is required to activate your selected subscription. Your garage data is safe. Complete payment to restore access.</span></div>
     @elseif($restricted)
-        <div class="alert alert-warning" role="alert"><span>Your trial or subscription has ended, or payment is still required. Your garage data is safe. Choose a paid plan and complete payment to restore access.</span></div>
+        <div class="alert alert-warning" role="alert"><span>Your trial or subscription has ended. Your garage data is safe. Choose a paid plan and complete payment to restore access.</span></div>
     @endif
     @error('plan')<div class="alert alert-error" role="alert">{{ $message }}</div>@enderror
     @if(!$isBillingOwner)<p class="text-sm text-base-content/60">Ask your business administrator to choose a plan or complete payment.</p>@endif

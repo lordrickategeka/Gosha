@@ -158,6 +158,27 @@ class RegistrationTest extends TestCase
         $this->assertDatabaseHas('vendor_platform_invoices', ['balance_due' => 118000]);
     }
 
+    public function test_paid_registration_starts_hosted_checkout(): void
+    {
+        app(ApiIntegrationService::class)->upsertIntegration('cream_theme', [
+            'base_url' => 'https://cream.test', 'api_key' => 'partner', 'api_secret' => 'secret', 'environment' => 'test',
+        ], true);
+        $plan = $this->plan(['billing_model' => 'subscription', 'base_price' => 100000, 'is_trial' => false]);
+        Http::fake(function ($request) {
+            if (str_contains($request->url(), 'cream.test')) {
+                return Http::response([
+                    'txRef' => 'pay_registration', 'reference' => $request['reference'],
+                    'environment' => 'test', 'status' => 'pending', 'amount' => $request['amount'],
+                    'currency' => 'UGX', 'checkoutUrl' => 'https://checkout-v2.flutterwave.com/v3/hosted/pay/registration',
+                ], 201);
+            }
+
+            return Http::response(['message' => 'OK'], 200);
+        });
+
+        $this->wizard($plan)->call('register')->assertRedirect('https://checkout-v2.flutterwave.com/v3/hosted/pay/registration');
+    }
+
     public function test_paid_plan_with_setup_fee_discloses_full_amount_and_waits_for_payment(): void
     {
         $plan = $this->plan(['billing_model' => 'subscription', 'base_price' => 100000, 'is_trial' => false, 'setup_fee' => 50000]);

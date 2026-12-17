@@ -72,8 +72,13 @@ class CreamThemePaymentService
 
                 return route('billing.subscription');
             }
-            $url = $data['checkoutUrl'] ?? '';
-            if (parse_url($url, PHP_URL_SCHEME) !== 'https' || parse_url($url, PHP_URL_HOST) !== 'checkout.flutterwave.com') {
+            $url = trim((string) ($data['checkoutUrl'] ?? ''));
+            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+            // ComHub returns Flutterwave-hosted links. Flutterwave has used
+            // more than one checkout subdomain, so validate the trusted
+            // Flutterwave namespace rather than one exact hostname.
+            if (parse_url($url, PHP_URL_SCHEME) !== 'https'
+                || ($host !== 'flutterwave.com' && ! str_ends_with($host, '.flutterwave.com'))) {
                 throw new RuntimeException('No valid Flutterwave checkout link was returned.');
             }
             $attempt->update(['checkout_url' => $url]);

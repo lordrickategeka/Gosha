@@ -394,6 +394,13 @@ class VendorRegistration extends Component
         }
         if ($hasInvoice) {
             $message .= ' Please review your invoice below, including its payment due date.';
+            $invoice = $subscription->invoices()->where('balance_due', '>', 0)->latest('id')->first();
+            try {
+                return redirect()->away(app(\App\Domains\Platform\Services\CreamThemePaymentService::class)
+                    ->checkout($invoice, $owner));
+            } catch (\RuntimeException $exception) {
+                session()->flash('error', $exception->getMessage());
+            }
         }
         session()->flash('success', $message);
 
